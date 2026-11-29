@@ -87,6 +87,21 @@ public class SheetFileResultsUiTest {
     }
 
     @Test
+    public void exportedLevelCanBeImportedOntoALevelTwoCharacter() {
+        createCompleteCharacter(2);
+        onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
+        onView(withId(R.id.sheet_text)).check(matches(isDisplayed()));
+
+        final Uri levelUri = exportedUri("level-two.json");
+        intending(hasAction(Intent.ACTION_CREATE_DOCUMENT)).respondWith(ok(levelUri));
+        onView(withId(R.id.sheet_export_level_button)).perform(UiViews.clickDirectly());
+
+        intending(hasAction(Intent.ACTION_OPEN_DOCUMENT)).respondWith(ok(levelUri));
+        onView(withId(R.id.sheet_import_level_button)).perform(UiViews.clickDirectly());
+        onView(withId(R.id.sheet_text)).check(matches(isDisplayed()));
+    }
+
+    @Test
     public void loadDeleteAndShareButtonsReachTheirDialogs() {
         createCompleteCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
@@ -160,6 +175,10 @@ public class SheetFileResultsUiTest {
     }
 
     private void createCompleteCharacter() {
+        createCompleteCharacter(1);
+    }
+
+    private void createCompleteCharacter(int level) {
         onView(withId(R.id.action_new_character)).perform(UiViews.clickDirectly());
         UiDialogs.discardUnsavedChangesIfPrompted();
         onView(withId(R.id.name_input)).perform(replaceText("Prueba Documentos"));
@@ -169,7 +188,7 @@ public class SheetFileResultsUiTest {
                 UiViews.selectSpinnerContaining("Culture[coastalUrbanClassHigh]"));
         onView(withId(R.id.profession_spinner)).perform(
                 UiViews.selectSpinnerContaining("Profession[lordOfTheChaos]"));
-        onView(withId(R.id.level_picker)).perform(UiViews.setNumberPickerValue(1));
+        onView(withId(R.id.level_picker)).perform(UiViews.setNumberPickerValue(level));
         onView(withId(R.id.generate_button)).perform(scrollTo(),
                 androidx.test.espresso.action.ViewActions.click());
         UiViews.safely(() -> onView(withId(R.id.characteristics_confirm)).perform(UiViews.clickDirectly()));
