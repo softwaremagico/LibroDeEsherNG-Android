@@ -92,6 +92,7 @@ public class MorticiaEndToEndUiTest {
         onView(withId(R.id.summary_text)).check(matches(withSubstring("Nivel: 10")));
 
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
+        onView(withId(R.id.sheet_text)).perform(UiViews.waitForText("Morticia Innodan", 60_000));
         onView(withId(R.id.sheet_text)).check(matches(withSubstring("Morticia Innodan")));
         onView(withId(R.id.sheet_text)).check(matches(withSubstring("Level 10")));
         onView(withId(R.id.sheet_text)).check(matches(withSubstring("Ilourianos")));
