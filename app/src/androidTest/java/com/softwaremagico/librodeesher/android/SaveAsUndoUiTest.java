@@ -49,7 +49,7 @@ public class SaveAsUndoUiTest {
     public void saveAsCreatesANamedCopyAndUndoRestoresTheDeletedRow() {
         createCompleteCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(UiViews.clickDirectly());
+        UiMenus.click(R.string.sheet_save);
 
         onView(withId(R.id.navigation_home)).perform(UiViews.clickDirectly());
         UiMenus.click(R.string.sheet_save_as);
@@ -63,7 +63,7 @@ public class SaveAsUndoUiTest {
                 .check(matches(isDisplayed()));
         closeDialog();
 
-        onView(withId(R.id.sheet_delete_button)).perform(UiViews.clickDirectly());
+        UiMenus.click(R.string.sheet_delete);
         onView(androidx.test.espresso.matcher.ViewMatchers.isRoot()).inRoot(isDialog())
                 .perform(UiViews.clickDialogRow(copyName));
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(UiViews.clickDirectly());
@@ -77,7 +77,7 @@ public class SaveAsUndoUiTest {
     }
 
     private void openLoadDialog() {
-        onView(withId(R.id.sheet_load_button)).perform(UiViews.clickDirectly());
+        UiMenus.click(R.string.sheet_load);
     }
 
     private void closeDialog() {

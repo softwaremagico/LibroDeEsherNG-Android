@@ -49,7 +49,7 @@ public class UiCoverageSweepTest {
         createCharacter("Cargable");
 
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
 
         menuItem(R.string.character_clone);
         android.os.SystemClock.sleep(500);
@@ -95,7 +95,7 @@ public class UiCoverageSweepTest {
         createCharacter("Compartir");
 
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
         for (int id : new int[]{R.id.sheet_share_button, R.id.sheet_share_abbreviated_button,
                 R.id.sheet_share_pdf_button, R.id.sheet_export_character_button,
                 R.id.sheet_export_level_button, R.id.sheet_import_character_button,
@@ -107,7 +107,7 @@ public class UiCoverageSweepTest {
         }
         safe(() -> {
             onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-            onView(withId(R.id.sheet_delete_button)).perform(click());
+            UiMenus.click(R.string.sheet_delete);
             onData(anything()).inRoot(isDialog()).atPosition(0).perform(click());
             onView(withText(R.string.cancel)).inRoot(isDialog()).perform(click());
         });

@@ -90,16 +90,16 @@ public class SheetFileResultsUiTest {
     public void loadDeleteAndShareButtonsReachTheirDialogs() {
         createCompleteCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(UiViews.clickDirectly());
+        UiMenus.click(R.string.sheet_save);
 
         UiViews.safely(() -> {
-            onView(withId(R.id.sheet_load_button)).perform(UiViews.clickDirectly());
+            UiMenus.click(R.string.sheet_load);
             onView(androidx.test.espresso.matcher.ViewMatchers.isRoot()).inRoot(isDialog())
                     .perform(UiViews.clickFirstDialogRow());
         });
         UiDialogs.discardUnsavedChangesIfPrompted();
 
-        onView(withId(R.id.sheet_delete_button)).perform(UiViews.clickDirectly());
+        UiMenus.click(R.string.sheet_delete);
         UiViews.safely(() -> onView(androidx.test.espresso.matcher.ViewMatchers.isRoot()).inRoot(isDialog())
                 .perform(UiViews.clickFirstDialogRow()));
         UiDialogs.clickDialogButtonIfPresent(R.string.delete);
@@ -126,7 +126,7 @@ public class SheetFileResultsUiTest {
         UiDialogs.discardUnsavedChangesIfPrompted();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
         onView(withId(R.id.sheet_text)).check(matches(isDisplayed()));
-        UiViews.safely(() -> onView(withId(R.id.sheet_save_button)).perform(UiViews.clickDirectly()));
+        UiViews.safely(() -> UiMenus.click(R.string.sheet_save));
         UiViews.safely(() -> onView(withId(R.id.sheet_export_character_button))
                 .perform(UiViews.clickDirectly()));
     }

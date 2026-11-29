@@ -12,6 +12,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
+import androidx.fragment.app.Fragment;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
@@ -31,6 +32,7 @@ import com.softwaremagico.librodeesher.android.persistence.CharacterSaveHelper;
 import com.softwaremagico.librodeesher.android.persistence.OptionsHandler;
 import com.softwaremagico.librodeesher.android.persistence.SettingsHandler;
 import com.softwaremagico.librodeesher.android.session.CharacterManager;
+import com.softwaremagico.librodeesher.android.ui.sheet.SheetFragment;
 import com.softwaremagico.librodeesher.character.CharacterPlayer;
 import com.softwaremagico.librodeesher.exceptions.InvalidXmlElementException;
 import com.softwaremagico.librodeesher.language.Translator;
@@ -162,18 +164,32 @@ public class MainActivity extends AppCompatActivity {
             return true;
         }
         if (id == R.id.action_load_character) {
-            if (navController != null) {
-                navController.navigate(R.id.navigation_load);
+            final SheetFragment sheet = visibleSheetFragment();
+            if (sheet != null) {
+                sheet.showLoadDialog();
+                return true;
             }
-            return true;
+            return navigate(R.id.navigation_load);
         }
         if (id == R.id.action_save_character) {
+            final SheetFragment sheet = visibleSheetFragment();
+            if (sheet != null) {
+                sheet.saveCharacter();
+                return true;
+            }
             final int problem = CharacterValidator.problem(CharacterManager.getInstance().getSelectedCharacter());
             if (problem != 0) {
                 Toast.makeText(this, problem, Toast.LENGTH_SHORT).show();
             } else {
-                com.softwaremagico.librodeesher.android.persistence.CharacterSaveHelper.save(this);
+                CharacterSaveHelper.save(this);
                 invalidateOptionsMenu();
+            }
+            return true;
+        }
+        if (id == R.id.action_delete_character) {
+            final SheetFragment sheet = visibleSheetFragment();
+            if (sheet != null) {
+                sheet.showDeleteDialog();
             }
             return true;
         }
@@ -255,6 +271,21 @@ public class MainActivity extends AppCompatActivity {
         }
         navController.navigate(destinationId);
         return true;
+    }
+
+    /** Sheet persistence actions now live in the toolbar but are implemented by the sheet screen. */
+    private SheetFragment visibleSheetFragment() {
+        final NavHostFragment host = (NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.nav_host_fragment);
+        if (host == null) {
+            return null;
+        }
+        for (final Fragment fragment : host.getChildFragmentManager().getFragments()) {
+            if (fragment instanceof SheetFragment && fragment.isVisible()) {
+                return (SheetFragment) fragment;
+            }
+        }
+        return null;
     }
 
     private void showSwitchCharacterDialog() {

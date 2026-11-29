@@ -75,9 +75,6 @@ public class SheetFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         sheetText = view.findViewById(R.id.sheet_text);
         characterDao = AppDatabase.getInstance(requireContext()).getCharacterEntityDao();
-        final Button saveButton = view.findViewById(R.id.sheet_save_button);
-        final Button loadButton = view.findViewById(R.id.sheet_load_button);
-        final Button deleteButton = view.findViewById(R.id.sheet_delete_button);
         final Button shareButton = view.findViewById(R.id.sheet_share_button);
         final Button shareAbbreviatedButton = view.findViewById(R.id.sheet_share_abbreviated_button);
         final Button levelUpButton = view.findViewById(R.id.sheet_level_up_button);
@@ -87,9 +84,6 @@ public class SheetFragment extends Fragment {
         final Button importCharacterButton = view.findViewById(R.id.sheet_import_character_button);
         final Button exportLevelButton = view.findViewById(R.id.sheet_export_level_button);
         final Button importLevelButton = view.findViewById(R.id.sheet_import_level_button);
-        saveButton.setOnClickListener(v -> saveCharacter());
-        loadButton.setOnClickListener(v -> showLoadDialog());
-        deleteButton.setOnClickListener(v -> showDeleteDialog());
         shareButton.setOnClickListener(v -> shareCharacter());
         shareAbbreviatedButton.setOnClickListener(v -> shareAbbreviatedCharacter());
         levelUpButton.setOnClickListener(v -> showLevelUpDialog());
@@ -208,7 +202,7 @@ public class SheetFragment extends Fragment {
         }
     }
 
-    private void saveCharacter() {
+    public void saveCharacter() {
         if (!requireWellFormedCharacter()) {
             return;
         }
@@ -216,7 +210,7 @@ public class SheetFragment extends Fragment {
         requireActivity().invalidateOptionsMenu();
     }
 
-    private void showLoadDialog() {
+    public void showLoadDialog() {
         final List<CharacterEntity> characters = characterDao.getAll();
         if (characters.isEmpty()) {
             Toast.makeText(requireContext(), R.string.sheet_no_saved_characters, Toast.LENGTH_SHORT).show();
@@ -241,7 +235,7 @@ public class SheetFragment extends Fragment {
         renderCharacter();
     }
 
-    private void showDeleteDialog() {
+    public void showDeleteDialog() {
         final List<CharacterEntity> characters = characterDao.getAll();
         if (characters.isEmpty()) {
             Toast.makeText(requireContext(), R.string.sheet_no_saved_characters, Toast.LENGTH_SHORT).show();

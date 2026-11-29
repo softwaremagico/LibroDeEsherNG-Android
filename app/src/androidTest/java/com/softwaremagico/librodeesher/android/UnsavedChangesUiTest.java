@@ -69,7 +69,7 @@ public class UnsavedChangesUiTest {
         assertTitleHasMarker(true);
 
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
         assertTitleHasMarker(false);
     }
 
@@ -110,11 +110,11 @@ public class UnsavedChangesUiTest {
     public void loadingFromSheetConfirmsBeforeDiscardingEdits() {
         createCompleteCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
 
         renameSelectedCharacter("Cambios que deben conservarse");
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_load_button)).perform(click());
+        UiMenus.click(R.string.sheet_load);
         onData(anything()).inRoot(isDialog()).atPosition(0).perform(click());
         onView(withText(R.string.unsaved_changes_message)).inRoot(isDialog()).check(matches(isDisplayed()));
         onView(withText(R.string.cancel)).inRoot(isDialog()).perform(click());
@@ -125,7 +125,7 @@ public class UnsavedChangesUiTest {
     public void historyEditsUpdateUnsavedMarkerWithoutOpeningMenu() {
         createCompleteCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
         onView(withId(R.id.navigation_home)).perform(UiViews.clickDirectly());
         openTab("Historial");
         UiViews.safely(() -> {
@@ -144,7 +144,7 @@ public class UnsavedChangesUiTest {
     public void equipmentEditsUpdateUnsavedMarkerWithoutOpeningMenu() {
         createCompleteCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
         onView(withId(R.id.navigation_home)).perform(UiViews.clickDirectly());
         openTab("Equipo");
         UiViews.safely(() -> {
@@ -161,7 +161,7 @@ public class UnsavedChangesUiTest {
     public void skillRankUpdatesUnsavedMarkerWithoutOpeningMenu() {
         createCompleteCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
         onView(withId(R.id.navigation_home)).perform(UiViews.clickDirectly());
         openTab("Habilidades");
         UiViews.safely(() -> onView(withId(R.id.skills_category_spinner)).perform(
@@ -174,7 +174,7 @@ public class UnsavedChangesUiTest {
     public void categoryRankUpdatesUnsavedMarkerWithoutOpeningMenu() {
         createCompleteCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
         onView(withId(R.id.navigation_home)).perform(UiViews.clickDirectly());
         openTab("Categorías");
         UiViews.safely(() -> onView(withId(R.id.categories_container))
@@ -188,7 +188,7 @@ public class UnsavedChangesUiTest {
     public void perkUpdatesUnsavedMarkerWithoutOpeningMenu() {
         createCompleteCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
         onView(withId(R.id.navigation_home)).perform(UiViews.clickDirectly());
         openTab("Dotes");
         // The available perks depend on the generated character, so use the first enabled action.
@@ -204,7 +204,7 @@ public class UnsavedChangesUiTest {
     public void weaponTierUpdatesUnsavedMarkerWithoutOpeningMenu() {
         createCompleteCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
         onView(withId(R.id.navigation_home)).perform(UiViews.clickDirectly());
         openTab("Coste de armas");
         UiViews.safely(() -> {
@@ -225,7 +225,7 @@ public class UnsavedChangesUiTest {
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
         onView(withId(R.id.sheet_level_up_button)).perform(click());
         onView(withText(R.string.sheet_level_up_manual)).inRoot(isDialog()).perform(click());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
         onView(withId(R.id.navigation_home)).perform(UiViews.clickDirectly());
         // Training actions depend on the generated character; a culture edit is always available
         // and still verifies that an edit after a level-up marks the character as dirty.
@@ -241,7 +241,7 @@ public class UnsavedChangesUiTest {
     public void cultureHobbyUpdatesUnsavedMarkerWithoutOpeningMenu() {
         createCompleteCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
         onView(withId(R.id.navigation_home)).perform(UiViews.clickDirectly());
         openTab("Cultura detallada");
         final String remove = ApplicationProvider.getApplicationContext().getString(R.string.trainings_remove);
@@ -255,7 +255,7 @@ public class UnsavedChangesUiTest {
     public void characterOptionUpdatesUnsavedMarker() {
         createCompleteCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(click());
+        UiMenus.click(R.string.sheet_save);
         UiMenus.click(R.string.navigation_options);
         final AtomicReference<Boolean> original = new AtomicReference<>();
         onView(withId(R.id.option_sort_pdf_skills)).perform(scrollTo(), new ViewAction() {
@@ -312,7 +312,7 @@ public class UnsavedChangesUiTest {
             onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
             onView(withId(R.id.sheet_level_up_button)).perform(click());
             onView(withText(R.string.sheet_level_up_manual)).inRoot(isDialog()).perform(click());
-            onView(withId(R.id.sheet_save_button)).perform(click());
+            UiMenus.click(R.string.sheet_save);
             onView(withId(R.id.navigation_home)).perform(UiViews.clickDirectly());
             openTab("Conjuros");
             onView(withId(R.id.spells_type_spinner)).perform(
@@ -414,8 +414,9 @@ public class UnsavedChangesUiTest {
     }
 
     private void openTab(String title) {
+        onView(withId(R.id.tabs)).perform(UiViews.waitForDisplayed(60_000));
         onView(allOf(withText(title), isDescendantOfA(withId(R.id.tabs))))
-                .perform(scrollTo(), UiViews.clickClickableAncestor());
+                .perform(UiViews.clickClickableAncestor());
         android.os.SystemClock.sleep(500);
     }
 

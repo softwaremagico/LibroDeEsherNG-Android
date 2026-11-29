@@ -97,7 +97,7 @@ public class CoverageExpansionUiTest {
         UiDialogs.dismissAnyDialogIfPresent();
 
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(UiViews.clickDirectly());
+        UiMenus.click(R.string.sheet_save);
         onView(withId(R.id.sheet_text)).check(matches(isDisplayed()));
         clickSheetActionAndDismiss(R.id.sheet_export_pdf_button);
         clickSheetActionAndDismiss(R.id.sheet_share_button);

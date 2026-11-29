@@ -9,6 +9,7 @@
 
     <item
         android:id="@+id/action_save_character"
+        android:icon="@drawable/ic_character_save"
         android:title="@string/sheet_save"
         app:showAsAction="ifRoom" />
 
@@ -34,8 +35,15 @@
 
     <item
         android:id="@+id/action_load_character"
+        android:icon="@drawable/ic_character_load"
         android:title="@string/sheet_load"
         app:showAsAction="ifRoom" />
+
+    <item
+        android:id="@+id/action_delete_character"
+        android:icon="@drawable/ic_character_remove"
+        android:title="@string/sheet_delete"
+        app:showAsAction="never" />
 
     <item
         android:id="@+id/menu_development"

@@ -44,7 +44,7 @@ public class StandaloneScreensUiTest {
     public void standaloneSkillsAndLoadScreensAreUsable() {
         createLevelOneCharacter();
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.sheet_save_button)).perform(UiViews.clickDirectly());
+        UiMenus.click(R.string.sheet_save);
 
         // The bottom tab opens SkillsDetailedFragment; only the submenu opens SkillsFragment.
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
@@ -97,8 +97,11 @@ public class StandaloneScreensUiTest {
         // The standalone skills destination is not in the bottom bar: pressing BACK returns to the
         // selected sheet tab, while clicking the already-selected tab would be a no-op.
         UiViews.pressBackDirectly();
-        onView(withId(R.id.sheet_save_button)).perform(UiViews.clickDirectly());
-        openLoadScreen();
+        UiMenus.click(R.string.sheet_save);
+        // On the sheet the top-menu load action opens the character picker dialog, just like
+        // Advisor; the standalone list is reached from a non-sheet destination.
+        onView(withId(R.id.navigation_home)).perform(UiViews.clickDirectly());
+        UiMenus.click(R.string.sheet_load);
         onView(withId(R.id.characters_list)).perform(UiViews.waitForChildCount(1, 60_000));
         onView(withId(R.id.characters_list)).check(matches(isDisplayed()));
         UiViews.safely(() -> onView(withId(R.id.character_card)).perform(UiViews.clickDirectly()));
@@ -119,14 +122,6 @@ public class StandaloneScreensUiTest {
             UiViews.pressBackDirectly();
         }
         UiDialogs.dismissAnyDialogIfPresent();
-    }
-
-    private void openLoadScreen() {
-        try {
-            UiMenus.click(R.string.sheet_load);
-        } catch (AssertionError ignored) {
-            onView(withText(R.string.sheet_load)).perform(UiViews.clickDirectly());
-        }
     }
 
     private void createLevelOneCharacter() {

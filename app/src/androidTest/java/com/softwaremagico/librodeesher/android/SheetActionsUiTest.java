@@ -46,9 +46,9 @@ public class SheetActionsUiTest {
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
         onView(withId(R.id.sheet_text)).check(matches(isDisplayed()));
 
-        onView(withId(R.id.sheet_save_button)).perform(UiViews.clickDirectly());
+        UiMenus.click(R.string.sheet_save);
         safe(() -> {
-            onView(withId(R.id.sheet_load_button)).perform(UiViews.clickDirectly());
+            UiMenus.click(R.string.sheet_load);
             onView(androidx.test.espresso.matcher.ViewMatchers.isRoot()).inRoot(isDialog())
                     .perform(UiViews.clickFirstDialogRow());
         });
@@ -63,7 +63,7 @@ public class SheetActionsUiTest {
         safe(shareAndReturn(R.id.sheet_share_button));
 
         safe(() -> {
-            onView(withId(R.id.sheet_delete_button)).perform(UiViews.clickDirectly());
+            UiMenus.click(R.string.sheet_delete);
             onView(withText(R.string.cancel)).inRoot(isDialog()).perform(UiViews.clickDirectly());
         });
     }
