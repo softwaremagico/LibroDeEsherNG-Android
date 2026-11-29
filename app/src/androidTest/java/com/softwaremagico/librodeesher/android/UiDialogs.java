@@ -109,12 +109,28 @@ public final class UiDialogs {
         return completed && !failed[0];
     }
 
+    /** Waits for a dialog title, discarding a guard prompt that may be stacked before it. */
+    public static boolean waitForDialogText(int textResId, long timeoutMillis) {
+        final long deadline = SystemClock.uptimeMillis() + timeoutMillis;
+        do {
+            if (isDialogTextPresent(textResId)) {
+                return true;
+            }
+            discardUnsavedChangesIfPrompted();
+            SystemClock.sleep(100);
+        } while (SystemClock.uptimeMillis() < deadline);
+        return false;
+    }
+
     /** Closes a leftover dialog before navigating to another screen. */
     public static void dismissAnyDialogIfPresent() {
-        if (hasVisibleDialog()) {
+        if (hasVisibleDialog()
+                && !clickDialogButtonIfPresent(android.R.string.ok)
+                && !clickDialogButtonIfPresent(R.string.cancel)
+                && !clickDialogButtonIfPresent(R.string.close)) {
             UiViews.pressBackDirectly();
-            waitForDialogToClose();
         }
+        waitForDialogToClose();
     }
 
     private static boolean withShortTimeout(Runnable interaction) {

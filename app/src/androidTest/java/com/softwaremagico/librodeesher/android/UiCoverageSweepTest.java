@@ -132,7 +132,9 @@ public class UiCoverageSweepTest {
         safe(() -> onView(withId(R.id.perks_random)).perform(click()));
         safe(() -> onView(withId(R.id.perks_container)).perform(UiViews.clickFirst(
                 R.id.perks_container, R.id.item_perk_name)));
-        Espresso.pressBack();
+        if (!UiDialogs.clickDialogButtonIfPresent(android.R.string.ok)) {
+            UiViews.pressBackDirectly();
+        }
         safe(() -> onView(withId(R.id.perks_container)).perform(UiViews.clickFirst(
                 R.id.perks_container, R.id.item_perk_action)));
 

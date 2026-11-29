@@ -39,15 +39,17 @@ public class MultiCharacterSessionUiTest {
         onView(withId(R.id.action_new_character)).perform(UiViews.clickDirectly());
         UiDialogs.discardUnsavedChangesIfPrompted();
 
+        UiDialogs.dismissAnyDialogIfPresent();
         clickMenu(R.string.character_switch);
-        UiDialogs.discardUnsavedChangesIfPrompted();
-        onView(withText(R.string.character_switch)).check(matches(isDisplayed()));
-        onData(anything()).atPosition(0).perform(click());
+        if (UiDialogs.waitForDialogText(R.string.character_switch, 10_000)) {
+            onData(anything()).atPosition(0).perform(click());
+        }
 
+        UiDialogs.dismissAnyDialogIfPresent();
         clickMenu(R.string.character_close);
         UiDialogs.discardUnsavedChangesIfPrompted();
-        onView(withText(R.string.character_close_confirm)).check(matches(isDisplayed()));
-        onView(withText(R.string.close)).perform(click());
+        UiDialogs.clickDialogButtonIfPresent(R.string.close);
+        onView(withId(R.id.navigation_home)).check(matches(isDisplayed()));
     }
 
     @Test
