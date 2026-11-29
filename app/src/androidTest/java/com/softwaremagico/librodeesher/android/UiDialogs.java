@@ -1,12 +1,16 @@
 package com.softwaremagico.librodeesher.android;
 
+import android.app.UiAutomation;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityNodeInfo;
 
+import androidx.test.core.app.ApplicationProvider;
 import androidx.test.espresso.FailureHandler;
 import androidx.test.espresso.UiController;
+import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.espresso.ViewAction;
 import androidx.test.espresso.matcher.ViewMatchers;
 import org.hamcrest.Matcher;
@@ -83,6 +87,36 @@ public final class UiDialogs {
         if (clickDialogButtonIfPresent(R.string.unsaved_changes_continue)) {
             waitForDialogToClose();
         }
+    }
+
+    /** Polls the accessibility tree for a late guard dialog and confirms it without Espresso idling. */
+    public static void discardUnsavedChangesIfPrompted(long timeoutMillis) {
+        final String label = ApplicationProvider.getApplicationContext()
+                .getString(R.string.unsaved_changes_continue);
+        final UiAutomation automation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        final long deadline = SystemClock.uptimeMillis() + timeoutMillis;
+        do {
+            final AccessibilityNodeInfo root = automation.getRootInActiveWindow();
+            if (root != null) {
+                for (final AccessibilityNodeInfo node : root.findAccessibilityNodeInfosByText(label)) {
+                    if (!node.isVisibleToUser()) {
+                        continue;
+                    }
+                    final CharSequence text = node.getText();
+                    final CharSequence description = node.getContentDescription();
+                    if (!label.contentEquals(text) && !label.contentEquals(description == null ? "" : description)) {
+                        continue;
+                    }
+                    for (AccessibilityNodeInfo target = node; target != null; target = target.getParent()) {
+                        if (target.isClickable() && target.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+                            waitForDialogToClose();
+                            return;
+                        }
+                    }
+                }
+            }
+            SystemClock.sleep(100);
+        } while (SystemClock.uptimeMillis() < deadline);
     }
 
     /** Clicks a dialog button only when it is present; returns whether it was clicked. */

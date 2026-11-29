@@ -162,7 +162,7 @@ public class UiCoverageSweepTest {
 
     private void createCharacter(String name) {
         onView(withId(R.id.action_new_character)).perform(UiViews.clickDirectly());
-        UiDialogs.discardUnsavedChangesIfPrompted();
+        UiDialogs.discardUnsavedChangesIfPrompted(10_000);
         onView(withId(R.id.name_input)).perform(replaceText(name));
         onView(withId(R.id.sex_spinner)).perform(UiViews.selectSpinnerPosition(1));
         onView(withId(R.id.race_spinner)).perform(UiViews.selectSpinnerContaining("Race[laan]"));
