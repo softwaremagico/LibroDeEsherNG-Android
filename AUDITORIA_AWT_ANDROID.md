@@ -238,6 +238,16 @@ no invocan APIs internas de la librería desde el test; verifican pantallas, bot
   añadidos tras la medición anterior (`AssistantReviewUiTest`, `DisabledModulesUiTest`,
   `RandomPreferenceOriginUiTest` y `SaveAsUndoUiTest`) quedan incluidos en esta medición.
 
+ - Verificación posterior al rediseño Advisor-like de Android: pase 1 (`f1a0086`, `8285301`) con
+   batería `OK (72 tests)` y 3606/4486 líneas (80,38 %); pase 2 (`a3cd95a`, `26c3d69`, `78ea14b`,
+   `2905ab1`, `49d5939`) con botones de desarrollo icono, dado inline y FAB aleatorio. El menú
+   superior pasó a alojar Guardar/Cargar/Eliminar en `3f6939c`, con `da980e2` y `2290701` para
+   cubrir la importación de nivel y esperar diálogos tardíos de cambios sin guardar. La batería
+   final desde `2290701` cerró **OK (73 tests)** y, con `adb shell pm clear` previo para ejecutar
+   la rama de primer arranque de `SettingsHandler`, JaCoCo marca **3622/4504 líneas (80,42 %)**,
+   16577/20129 instrucciones (82,35 %) y 1074/1688 ramas (63,63 %). Todos los tests siguen siendo
+   UI-only; la evidencia es `opencode-logs/android-final-full-2290701.log` en el workspace.
+
 ## 5. Diferencias no bloqueantes
 
 - AWT no tiene toolbar global, atajos globales, “Compartir”, “Asistente” ni preferencias aleatorias
