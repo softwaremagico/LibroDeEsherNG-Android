@@ -24,6 +24,7 @@ import com.softwaremagico.librodeesher.android.ui.components.ElementAdapter;
 import com.softwaremagico.librodeesher.character.CharacterPlayer;
 import com.softwaremagico.librodeesher.exceptions.InvalidXmlElementException;
 import com.softwaremagico.librodeesher.perk.Perk;
+import com.softwaremagico.librodeesher.perk.PerkBonusKind;
 import com.softwaremagico.librodeesher.perk.PerkChoiceGrant;
 import com.softwaremagico.librodeesher.perk.PerkChoiceScope;
 import com.softwaremagico.librodeesher.perk.SelectedPerk;
@@ -307,7 +308,8 @@ public class PerksFragment extends Fragment {
         }
         final PerkChoiceGrant grant = grants.get(index);
         try {
-            if (grant.getCategoryId() != null || grant.getSkillId() != null) {
+            if ((grant.getCategoryId() != null || grant.getSkillId() != null)
+                    && grant.getKind() != PerkBonusKind.EXTRA_RANKS) {
                 character.applyPerkChoiceGrant(perkId, index, grant,
                         grant.getCategoryId() != null ? grant.getCategoryId() : grant.getSkillId());
                 resolveChoiceGrants(character, perkId, grants, index + 1, onDone);
@@ -322,7 +324,9 @@ public class PerksFragment extends Fragment {
             } catch (RuntimeException alreadyUnresolved) {
                 // The player still has to choose below.
             }
-            final List<String> optionIds = choiceScopeIds(character, grant.getScope());
+            final List<String> optionIds = grant.getCategoryId() != null || grant.getSkillId() != null
+                    ? character.getPerkChoiceGrantOptions(grant)
+                    : choiceScopeIds(character, grant.getScope());
             if (optionIds.isEmpty()) {
                 resolveChoiceGrants(character, perkId, grants, index + 1, onDone);
                 return;
