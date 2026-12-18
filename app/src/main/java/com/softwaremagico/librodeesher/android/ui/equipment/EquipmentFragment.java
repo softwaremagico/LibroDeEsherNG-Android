@@ -79,11 +79,13 @@ public class EquipmentFragment extends Fragment {
             container.addView(message(getString(R.string.equipment_none)));
         }
         for (final Equipment item : equipment) {
-            addRow(text(item.getName()), text(item.getDescription()), v -> {
-                character.removeStandardEquipment(item);
-                requireActivity().invalidateOptionsMenu();
-                render();
-            });
+            addRow(text(item.getName()), text(item.getDescription()),
+                    v -> editItemDialog(false, item, null),
+                    v -> {
+                        character.removeStandardEquipment(item);
+                        requireActivity().invalidateOptionsMenu();
+                        render();
+                    });
         }
 
         container.addView(header(getString(R.string.equipment_magic_header)));
@@ -104,15 +106,21 @@ public class EquipmentFragment extends Fragment {
                 info.append(bonus.getType()).append(": ").append(bonus.getBonusName())
                         .append(' ').append(bonus.getBonus());
             }
-            addRow(text(item.getName()), info.toString(), v -> {
-                character.removeMagicItem(item);
-                requireActivity().invalidateOptionsMenu();
-                render();
-            });
+            addRow(text(item.getName()), info.toString(),
+                    v -> editItemDialog(true, null, item),
+                    v -> {
+                        character.removeMagicItem(item);
+                        requireActivity().invalidateOptionsMenu();
+                        render();
+                    });
         }
     }
 
     private void addItemDialog(boolean magic) {
+        editItemDialog(magic, null, null);
+    }
+
+    private void editItemDialog(boolean magic, Equipment existingEquipment, MagicObject existingMagic) {
         final View view = LayoutInflater.from(requireContext())
                 .inflate(R.layout.dialog_equipment, container, false);
         final EditText nameField = view.findViewById(R.id.dialog_equipment_name);
@@ -120,19 +128,92 @@ public class EquipmentFragment extends Fragment {
         final List<ObjectBonus> bonuses = new ArrayList<>();
         final TextView bonusList = view.findViewById(R.id.dialog_equipment_bonus_list);
 
+        if (existingEquipment != null) {
+            nameField.setText(text(existingEquipment.getName()));
+            descriptionField.setText(text(existingEquipment.getDescription()));
+        }
+        if (existingMagic != null) {
+            nameField.setText(text(existingMagic.getName()));
+            descriptionField.setText(text(existingMagic.getDescription()));
+            if (existingMagic.getBonuses() != null) {
+                bonuses.addAll(existingMagic.getBonuses());
+            }
+            bonusFieldUpdated(bonusList, bonuses);
+        }
+
         if (magic) {
             view.findViewById(R.id.dialog_equipment_bonus_section).setVisibility(View.VISIBLE);
             final Spinner typeSpinner = view.findViewById(R.id.dialog_equipment_bonus_type);
             typeSpinner.setAdapter(new ArrayAdapter<>(requireContext(),
                     android.R.layout.simple_spinner_item, BonusType.values()));
             final EditText bonusNameField = view.findViewById(R.id.dialog_equipment_bonus_name);
+            final Spinner bonusNameSpinner = new Spinner(requireContext());
+            // Insert spinner next to the name field's parent if possible; fallback: reuse field visibility.
+            final LinearLayout bonusSection = (LinearLayout) view.findViewById(R.id.dialog_equipment_bonus_section);
+            bonusSection.addView(bonusNameSpinner, 2);
             final EditText bonusValueField = view.findViewById(R.id.dialog_equipment_bonus_value);
+
+            final List<String> categoryIds = new ArrayList<>();
+            final List<String> categoryNames = new ArrayList<>();
+            final List<String> skillIds = new ArrayList<>();
+            final List<String> skillNames = new ArrayList<>();
+            try {
+                for (com.softwaremagico.librodeesher.category.Category c : com.softwaremagico.librodeesher.rules.RulesCatalog.getInstance().getCategories()) {
+                    categoryIds.add(c.getId());
+                    categoryNames.add(com.softwaremagico.librodeesher.android.ui.components.ElementAdapter.displayName(c));
+                }
+                for (com.softwaremagico.librodeesher.skill.Skill s : com.softwaremagico.librodeesher.rules.RulesCatalog.getInstance().getSkills()) {
+                    skillIds.add(s.getId());
+                    skillNames.add(com.softwaremagico.librodeesher.android.ui.components.ElementAdapter.displayName(s));
+                }
+            } catch (Exception ignored) {
+            }
+
+            final Runnable refreshBonusNameInput = () -> {
+                final BonusType type = (BonusType) typeSpinner.getSelectedItem();
+                if (type == BonusType.CATEGORY) {
+                    bonusNameField.setVisibility(View.GONE);
+                    bonusNameSpinner.setVisibility(View.VISIBLE);
+                    bonusNameSpinner.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, categoryNames));
+                } else if (type == BonusType.SKILL) {
+                    bonusNameField.setVisibility(View.GONE);
+                    bonusNameSpinner.setVisibility(View.VISIBLE);
+                    bonusNameSpinner.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, skillNames));
+                } else {
+                    bonusNameField.setVisibility(View.VISIBLE);
+                    bonusNameSpinner.setVisibility(View.GONE);
+                }
+            };
+            typeSpinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(android.widget.AdapterView<?> parent, View view1, int position, long id) {
+                    refreshBonusNameInput.run();
+                }
+
+                @Override
+                public void onNothingSelected(android.widget.AdapterView<?> parent) {
+                }
+            });
+            refreshBonusNameInput.run();
+
             view.findViewById(R.id.dialog_equipment_add_bonus).setOnClickListener(v -> {
                 try {
                     final int value = Integer.parseInt(bonusValueField.getText().toString().trim());
-                    final String bonusName = bonusNameField.getText().toString().trim();
-                    bonuses.add(new ObjectBonus((BonusType) typeSpinner.getSelectedItem(),
-                            bonusName, value));
+                    final BonusType type = (BonusType) typeSpinner.getSelectedItem();
+                    final String bonusName;
+                    if (type == BonusType.CATEGORY) {
+                        final int pos = bonusNameSpinner.getSelectedItemPosition();
+                        bonusName = (pos >= 0 && pos < categoryIds.size()) ? categoryIds.get(pos) : "";
+                    } else if (type == BonusType.SKILL) {
+                        final int pos = bonusNameSpinner.getSelectedItemPosition();
+                        bonusName = (pos >= 0 && pos < skillIds.size()) ? skillIds.get(pos) : "";
+                    } else {
+                        bonusName = bonusNameField.getText().toString().trim();
+                    }
+                    if (bonusName.isEmpty()) {
+                        return;
+                    }
+                    bonuses.add(new ObjectBonus(type, bonusName, value));
                     bonusFieldUpdated(bonusList, bonuses);
                     bonusNameField.setText("");
                     bonusValueField.setText("");
@@ -145,7 +226,7 @@ public class EquipmentFragment extends Fragment {
         new AlertDialog.Builder(requireContext())
                 .setTitle(magic ? R.string.equipment_add_magic : R.string.equipment_add)
                 .setView(view)
-                .setPositiveButton(R.string.add, (dialog, which) -> {
+                .setPositiveButton(R.string.save, (dialog, which) -> {
                     final String name = nameField.getText().toString().trim();
                     if (name.isEmpty()) {
                         return;
@@ -154,13 +235,19 @@ public class EquipmentFragment extends Fragment {
                     final TranslatedText nameText = new TranslatedText(name, name);
                     final TranslatedText descriptionText = description.isEmpty()
                             ? null : new TranslatedText(description, description);
+                    final CharacterPlayer character = CharacterManager.getInstance().getSelectedCharacter();
                     if (magic) {
+                        if (existingMagic != null) {
+                            character.removeMagicItem(existingMagic);
+                        }
                         final MagicObject item = new MagicObject(nameText, descriptionText,
                                 new ArrayList<>(bonuses));
-                        CharacterManager.getInstance().getSelectedCharacter().addMagicItem(item);
+                        character.addMagicItem(item);
                     } else {
-                        CharacterManager.getInstance().getSelectedCharacter().addStandardEquipment(
-                                new Equipment(nameText, descriptionText));
+                        if (existingEquipment != null) {
+                            character.removeStandardEquipment(existingEquipment);
+                        }
+                        character.addStandardEquipment(new Equipment(nameText, descriptionText));
                     }
                     requireActivity().invalidateOptionsMenu();
                     render();
@@ -211,13 +298,14 @@ public class EquipmentFragment extends Fragment {
         return button;
     }
 
-    private void addRow(String name, String info, View.OnClickListener remove) {
+    private void addRow(String name, String info, View.OnClickListener edit, View.OnClickListener remove) {
         final View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_equipment, container, false);
         final TextView nameView = row.findViewById(R.id.item_equipment_name);
         final TextView infoView = row.findViewById(R.id.item_equipment_info);
         final ImageButton action = row.findViewById(R.id.item_equipment_action);
         nameView.setText(name);
         infoView.setText(info);
+        row.setOnClickListener(edit);
         infoView.setVisibility(info.isEmpty() ? View.GONE : View.VISIBLE);
         action.setOnClickListener(remove);
         container.addView(row);

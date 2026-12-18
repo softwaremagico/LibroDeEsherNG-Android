@@ -126,7 +126,8 @@ public class CharacteristicsFragment extends Fragment {
             final int spent = character.getCharacteristicsTemporalPointsSpent();
             final int total = character.getCharacteristicsTemporalTotalPoints();
             if (pointsText != null) {
-                pointsText.setText(spent + " / " + total);
+                pointsText.setText(spent + " / " + total + "  (toca para ajustar total)");
+                pointsText.setOnClickListener(v -> showTotalPointsDialog(character, total));
             }
             if (confirmButton != null) {
                 // Kept only as a test hook; creation completes as soon as the points are spent.
@@ -148,6 +149,26 @@ public class CharacteristicsFragment extends Fragment {
                 randomButton.setVisibility(View.GONE);
             }
         }
+    }
+
+    private void showTotalPointsDialog(CharacterPlayer character, int currentTotal) {
+        final android.widget.EditText input = new android.widget.EditText(requireContext());
+        input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        input.setText(String.valueOf(currentTotal));
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle(R.string.characteristics_total_points)
+                .setView(input)
+                .setPositiveButton(R.string.age_apply, (dialog, which) -> {
+                    try {
+                        final int value = Integer.parseInt(input.getText().toString().trim());
+                        character.setCharacteristicsTemporalTotalPoints(value);
+                        render();
+                    } catch (Exception ignored) {
+                        // ignore invalid input
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     /** Legacy "Aleatorio" button: spends the creation points using the profession preferences. */

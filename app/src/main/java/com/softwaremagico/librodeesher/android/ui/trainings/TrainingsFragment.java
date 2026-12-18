@@ -351,6 +351,37 @@ public class TrainingsFragment extends Fragment {
         }
         requireActivity().invalidateOptionsMenu();
         render();
+        showSpecialItems(character, training);
+    }
+
+    private void showSpecialItems(CharacterPlayer character, Training training) {
+        final List<com.softwaremagico.librodeesher.training.TrainingSpecialItem> items = training.getSpecialItems();
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        final List<String> names = new ArrayList<>();
+        for (final com.softwaremagico.librodeesher.training.TrainingSpecialItem item : items) {
+            final String name = item.getName() == null ? getString(R.string.trainings_special_item_unknown)
+                    : item.getName().getTranslatedText();
+            final String desc = (item.getDescription() == null || item.getDescription().getTranslatedText() == null
+                    || item.getDescription().getTranslatedText().isEmpty())
+                    ? "" : (" (" + item.getDescription().getTranslatedText() + ")");
+            names.add(name + desc);
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setTitle(R.string.trainings_special_items)
+                .setItems(names.toArray(new String[0]), (dialog, which) -> {
+                    try {
+                        character.applyTrainingSpecialItem(training, which);
+                        requireActivity().invalidateOptionsMenu();
+                        Toast.makeText(requireContext(), R.string.creation_applied, Toast.LENGTH_SHORT).show();
+                    } catch (Exception exception) {
+                        AppLog.error("Cannot apply training special item", exception);
+                        Toast.makeText(requireContext(), R.string.trainings_error, Toast.LENGTH_LONG).show();
+                    }
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
     }
 
     private void addDistributionRows(CharacterPlayer character, LinearLayout layout, Training training,

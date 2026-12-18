@@ -7,10 +7,13 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -201,6 +204,7 @@ public class HistoryFragment extends Fragment {
 
     private void addLanguageSection(CharacterPlayer character, Background background) {
         container.addView(header(getString(R.string.history_languages_header)));
+        addOptionalBackgroundLanguageSlots(character);
         for (final Map.Entry<String, Integer> entry : background.getLanguageRanks().entrySet()) {
             final View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_stat, container, false);
             ((TextView) row.findViewById(R.id.item_stat_name)).setText(entry.getKey());
@@ -266,10 +270,68 @@ public class HistoryFragment extends Fragment {
                     }
                 }
             }
+            for (final com.softwaremagico.librodeesher.race.Race race : RulesCatalog.getInstance().getRaces()) {
+                if (race.getRaceLanguages() != null) {
+                    for (final com.softwaremagico.librodeesher.race.RaceLanguage language : race.getRaceLanguages()) {
+                        if (!languages.contains(language.getLanguageId())) {
+                            languages.add(language.getLanguageId());
+                        }
+                    }
+                }
+            }
         } catch (InvalidXmlElementException exception) {
             AppLog.error("Cannot list languages", exception);
         }
         return languages;
+    }
+
+    private void addOptionalBackgroundLanguageSlots(CharacterPlayer character) {
+        try {
+            final com.softwaremagico.librodeesher.race.Race race = character.getRace();
+            if (race == null || race.getOptionalBackgroundLanguages() == null || race.getOptionalBackgroundLanguages().isEmpty()) {
+                return;
+            }
+            final List<com.softwaremagico.librodeesher.language.LanguageSlot> slots = race.getOptionalBackgroundLanguages();
+            container.addView(label(getString(R.string.history_optional_background_languages)));
+            for (int i = 0; i < slots.size(); i++) {
+                final int slotIndex = i;
+                final com.softwaremagico.librodeesher.language.LanguageSlot slot = slots.get(i);
+                final String current = character.getOptionalBackgroundLanguageAssignment(slotIndex);
+                final List<String> options = languageIds(character);
+                final Spinner spinner = new Spinner(requireContext());
+                final List<String> display = new ArrayList<>();
+                display.add(getString(R.string.history_optional_language_none));
+                display.addAll(options);
+                spinner.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item, display));
+                if (current != null && options.contains(current)) {
+                    spinner.setSelection(options.indexOf(current) + 1);
+                }
+                container.addView(label(getString(R.string.history_optional_language_slot, slotIndex + 1,
+                        slot.getStartingSpeakingRanks() == null ? 0 : slot.getStartingSpeakingRanks(),
+                        slot.getStartingWritingRanks() == null ? 0 : slot.getStartingWritingRanks())));
+                container.addView(spinner);
+                spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                    @Override
+                    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                        if (position <= 0) {
+                            return;
+                        }
+                        final String selected = options.get(position - 1);
+                        if (selected.equals(character.getOptionalBackgroundLanguageAssignment(slotIndex))) {
+                            return;
+                        }
+                        character.assignOptionalBackgroundLanguage(slotIndex, selected);
+                        Toast.makeText(requireContext(), R.string.creation_applied, Toast.LENGTH_SHORT).show();
+                    }
+
+                    @Override
+                    public void onNothingSelected(AdapterView<?> parent) {
+                    }
+                });
+            }
+        } catch (Exception exception) {
+            AppLog.error("Cannot render optional background languages", exception);
+        }
     }
 
     private void addCharacteristicSection(CharacterPlayer character) {
@@ -427,6 +489,13 @@ public class HistoryFragment extends Fragment {
         header.setPadding(0, 12, 0, 4);
         header.setAllCaps(true);
         return header;
+    }
+
+    private TextView label(String text) {
+        final TextView label = new TextView(requireContext());
+        label.setText(text);
+        label.setPadding(0, 8, 0, 8);
+        return label;
     }
 
     private void addRow(String name, String value) {

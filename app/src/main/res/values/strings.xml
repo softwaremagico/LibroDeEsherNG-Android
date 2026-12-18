@@ -143,6 +143,7 @@
     <string name="characteristics_potential">Pot</string>
     <string name="characteristics_race">Raza</string>
     <string name="characteristics_total">Total</string>
+    <string name="characteristics_total_points">Puntos totales de características</string>
 
     <!-- Skills development -->
     <string name="skills_remaining">Puntos de desarrollo restantes: %1$d</string>
@@ -221,6 +222,9 @@
     <string name="history_add_skill">Añadir habilidad</string>
     <string name="history_add_category">Añadir categoría</string>
     <string name="history_add_language">Añadir idioma</string>
+    <string name="history_optional_background_languages">Idiomas opcionales de trasfondo (raza)</string>
+    <string name="history_optional_language_slot">Hueco %1$d (habla %2$d / escritura %3$d)</string>
+    <string name="history_optional_language_none">Sin asignar</string>
     <string name="history_up_characteristic">Mejorar %1$s</string>
     <string name="history_magic_items_header">Objetos mágicos</string>
     <string name="history_add_magic_item">Añadir objeto mágico</string>
@@ -239,6 +243,7 @@
     <string name="equipment_bonus_value">Valor del bono</string>
     <string name="equipment_add_bonus">Añadir bono</string>
     <string name="add">Añadir</string>
+    <string name="save">Guardar</string>
     <string name="remove">Quitar</string>
 
     <!-- Weapon cost tiers -->
@@ -278,6 +283,8 @@
     <string name="culture_culture_language">Idioma cultural %1$d</string>
     <string name="culture_hobbies">Aficiones</string>
     <string name="culture_no_hobbies">No hay aficiones.</string>
+    <string name="culture_apply_adolescence">Aplicar adolescencia</string>
+    <string name="culture_spell_hobby">Lista de hechizos (afición)</string>
     <string name="culture_hobby_rank">%1$s — rangos: %2$d</string>
     <string name="profession_realms">Reinos de magia</string>
     <string name="profession_realm">Reino %1$d</string>
@@ -303,6 +310,8 @@
     <string name="trainings_distribute_skills">Rangos libres a repartir (habilidades): %1$d</string>
     <string name="trainings_distribute_spell_lists">Rangos libres a repartir (listas): %1$d</string>
     <string name="trainings_no_distributable_options">No hay opciones disponibles para repartir estos rangos.</string>
+    <string name="trainings_special_items">Objetos especiales del adiestramiento</string>
+    <string name="trainings_special_item_unknown">Objeto especial</string>
     <string name="trainings_choices">Opciones de %1$s</string>
     <string name="trainings_choice">Opción %1$s %2$d</string>
     <string name="trainings_category">Categoría %1$d</string>

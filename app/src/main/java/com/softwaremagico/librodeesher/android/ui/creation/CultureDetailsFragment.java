@@ -89,12 +89,22 @@ public class CultureDetailsFragment extends Fragment {
             container.addView(label(String.join(" → ", culture.getTypicalWeaponIds())));
         }
 
-        final List<TrainingCategoryGrant> grants = culture.getAdolescenceRanks();
+        final List<TrainingCategoryGrant> grants;
+        try {
+            grants = character.getResolvedAdolescenceRanks(culture);
+        } catch (InvalidXmlElementException exception) {
+            AppLog.error("Cannot resolve adolescence ranks", exception);
+            container.addView(label(getString(R.string.error_no_rules, String.valueOf(exception.getMessage()))));
+            return;
+        }
         if (grants != null && !grants.isEmpty()) {
             container.addView(header(getString(R.string.culture_adolescence)));
-            final List<Spinner> spinners = new ArrayList<>();
+            final List<Spinner> categorySpinners = new ArrayList<>();
+            final List<Integer> categorySpinnerGrantIndexes = new ArrayList<>();
+            final List<ChoiceRow> choiceRows = new ArrayList<>();
             for (int i = 0; i < grants.size(); i++) {
-                final List<String> options = grants.get(i).getCategoryOptions();
+                final TrainingCategoryGrant grant = grants.get(i);
+                final List<String> options = grant.getCategoryOptions();
                 if (options == null || options.isEmpty()) {
                     continue;
                 }
@@ -103,28 +113,64 @@ public class CultureDetailsFragment extends Fragment {
                     final Spinner spinner = new Spinner(requireContext());
                     spinner.setAdapter(new ArrayAdapter<>(requireContext(),
                             android.R.layout.simple_spinner_dropdown_item, options));
-                    spinners.add(spinner);
+                    categorySpinners.add(spinner);
+                    categorySpinnerGrantIndexes.add(i);
                     container.addView(spinner);
                 } else {
-                    container.addView(label(options.get(0)));
+                    container.addView(label(resolveName(options.get(0), false)));
+                }
+
+                if (grant.getSkills() != null) {
+                    for (int j = 0; j < grant.getSkills().size(); j++) {
+                        final TrainingSkillGrant skillGrant = grant.getSkills().get(j);
+                        final List<String> skillOptions = skillGrant.getSkillOptions();
+                        if (skillOptions == null || skillOptions.size() <= 1) {
+                            continue;
+                        }
+                        container.addView(label(getString(R.string.trainings_skill, i + 1, j + 1)));
+                        final Spinner skillSpinner = new Spinner(requireContext());
+                        skillSpinner.setAdapter(new ArrayAdapter<>(requireContext(),
+                                android.R.layout.simple_spinner_dropdown_item, displayNames(skillOptions, false)));
+                        container.addView(skillSpinner);
+                        choiceRows.add(new ChoiceRow(i, j, false, skillOptions, skillSpinner));
+                    }
+                }
+                if (grant.getSpellLists() != null) {
+                    for (int j = 0; j < grant.getSpellLists().size(); j++) {
+                        final TrainingSpellListGrant listGrant = grant.getSpellLists().get(j);
+                        final List<String> listOptions = listGrant.getSpellListOptions();
+                        if (listOptions == null || listOptions.size() <= 1) {
+                            continue;
+                        }
+                        container.addView(label(getString(R.string.trainings_spell_list, i + 1, j + 1)));
+                        final Spinner listSpinner = new Spinner(requireContext());
+                        listSpinner.setAdapter(new ArrayAdapter<>(requireContext(),
+                                android.R.layout.simple_spinner_dropdown_item, displayNames(listOptions, true)));
+                        container.addView(listSpinner);
+                        choiceRows.add(new ChoiceRow(i, j, true, listOptions, listSpinner));
+                    }
                 }
             }
-            // Advisor-like flow: selecting a spinner applies the decision immediately.
-            for (final Spinner spinner : spinners) {
-                spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-                    @Override
-                    public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                        applyAdolescence(character, culture, grants, spinners);
-                    }
+            final Runnable apply = () -> applyAdolescence(character, culture, grants, categorySpinners,
+                    categorySpinnerGrantIndexes, choiceRows);
+            final AdapterView.OnItemSelectedListener listener = new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    apply.run();
+                }
 
-                    @Override
-                    public void onNothingSelected(AdapterView<?> parent) {
-                        // Keep the last applied selection.
-                    }
-                });
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                }
+            };
+            for (final Spinner spinner : categorySpinners) {
+                spinner.setOnItemSelectedListener(listener);
             }
-            if (spinners.isEmpty()) {
-                applyAdolescence(character, culture, grants, spinners);
+            for (final ChoiceRow row : choiceRows) {
+                row.spinner.setOnItemSelectedListener(listener);
+            }
+            if (categorySpinners.isEmpty() && choiceRows.isEmpty()) {
+                apply.run();
             }
         }
 
@@ -147,22 +193,39 @@ public class CultureDetailsFragment extends Fragment {
     }
 
     private void applyAdolescence(CharacterPlayer character, Culture culture,
-                                  List<TrainingCategoryGrant> grants, List<Spinner> spinners) {
+                                  List<TrainingCategoryGrant> grants, List<Spinner> categorySpinners,
+                                  List<Integer> categorySpinnerGrantIndexes, List<ChoiceRow> choiceRows) {
         final Map<Integer, String> categories = new HashMap<>();
-        int index = 0;
         for (int i = 0; i < grants.size(); i++) {
             final List<String> options = grants.get(i).getCategoryOptions();
             if (options == null || options.isEmpty()) {
                 continue;
             }
-            categories.put(i, options.size() > 1 && index < spinners.size()
-                    ? (String) spinners.get(index++).getSelectedItem() : options.get(0));
+            categories.put(i, options.get(0));
+        }
+        for (int i = 0; i < categorySpinners.size() && i < categorySpinnerGrantIndexes.size(); i++) {
+            final Object selected = categorySpinners.get(i).getSelectedItem();
+            if (selected != null) {
+                categories.put(categorySpinnerGrantIndexes.get(i), selected.toString());
+            }
+        }
+        final Map<Integer, List<String>> skills = new HashMap<>();
+        final Map<Integer, List<String>> spellLists = new HashMap<>();
+        for (final ChoiceRow row : choiceRows) {
+            final int pos = row.spinner.getSelectedItemPosition();
+            if (pos < 0 || pos >= row.optionIds.size()) {
+                continue;
+            }
+            final String selected = row.optionIds.get(pos);
+            final Map<Integer, List<String>> target = row.spellList ? spellLists : skills;
+            target.computeIfAbsent(row.grantIndex, k -> new ArrayList<>()).add(selected);
         }
         try {
-            character.applyCultureAdolescenceRanks(culture, categories, null, null);
+            character.applyCultureAdolescenceRanks(culture, categories,
+                    skills.isEmpty() ? null : skills, null);
             requireActivity().invalidateOptionsMenu();
             Toast.makeText(requireContext(), R.string.creation_applied, Toast.LENGTH_SHORT).show();
-        } catch (InvalidXmlElementException exception) {
+        } catch (Exception exception) {
             AppLog.error("Cannot apply adolescence ranks", exception);
             Toast.makeText(requireContext(), R.string.creation_error, Toast.LENGTH_SHORT).show();
         }
@@ -228,11 +291,15 @@ public class CultureDetailsFragment extends Fragment {
         }
         final int maxRanks = culture.getHobbyRanks() == null ? 0 : culture.getHobbyRanks();
         for (final String hobbyId : hobbies) {
+            if ("listOfSpells".equals(hobbyId)) {
+                addSpellListHobby(character, culture, maxRanks);
+                continue;
+            }
             final boolean spellList = isSpellList(hobbyId);
             final int current = spellList ? character.getHobbySpellListRank(hobbyId)
                     : character.getHobbySkillRank(hobbyId);
             final TextView value = label(getString(R.string.culture_hobby_rank,
-                    ElementAdapter.displayName(resolve(hobbyId, spellList)), current));
+                    resolveName(hobbyId, spellList), current));
             container.addView(value);
             final LinearLayout row = new LinearLayout(requireContext());
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -244,15 +311,96 @@ public class CultureDetailsFragment extends Fragment {
             row.addView(plus);
             container.addView(row);
             minus.setOnClickListener(v -> {
-                changeHobby(character, hobbyId, spellList, current - 1);
+                changeHobby(character, hobbyId, spellList, Math.max(0, current - 1));
                 render();
             });
             plus.setOnClickListener(v -> {
                 changeHobby(character, hobbyId, spellList, current + 1);
                 render();
             });
-            plus.setEnabled(current < maxRanks);
+            plus.setEnabled(character.getTotalHobbySkillRanks() < maxRanks);
             minus.setEnabled(current > 0);
+        }
+    }
+
+    private void addSpellListHobby(CharacterPlayer character, Culture culture, int maxRanks) {
+        container.addView(label(getString(R.string.culture_spell_hobby)));
+        final List<String> allowed = new ArrayList<>();
+        try {
+            for (final com.softwaremagico.librodeesher.magic.MagicSpellList list : RulesCatalog.getInstance().getSpellLists()) {
+                if (character.isHobbySpellListAllowed(list.getId())) {
+                    allowed.add(list.getId());
+                }
+            }
+        } catch (Exception exception) {
+            AppLog.error("Cannot load spell list hobbies", exception);
+        }
+        if (allowed.isEmpty()) {
+            container.addView(label(getString(R.string.trainings_no_distributable_options)));
+            return;
+        }
+        final Spinner spinner = new Spinner(requireContext());
+        spinner.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_spinner_dropdown_item,
+                displayNames(allowed, true)));
+        container.addView(spinner);
+
+        final TextView value = label("");
+        container.addView(value);
+        final LinearLayout row = new LinearLayout(requireContext());
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        final Button minus = new Button(requireContext());
+        minus.setText(R.string.trainings_remove);
+        final Button plus = new Button(requireContext());
+        plus.setText(R.string.trainings_add);
+        row.addView(minus);
+        row.addView(plus);
+        container.addView(row);
+
+        final Runnable refresh = () -> {
+            final int pos = spinner.getSelectedItemPosition();
+            if (pos < 0 || pos >= allowed.size()) {
+                return;
+            }
+            final String selected = allowed.get(pos);
+            final int current = character.getHobbySpellListRank(selected);
+            value.setText(getString(R.string.culture_hobby_rank, resolveName(selected, true), current));
+            minus.setEnabled(current > 0);
+            plus.setEnabled(character.getTotalHobbySkillRanks() < maxRanks);
+        };
+        spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                refresh.run();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+        minus.setOnClickListener(v -> {
+            final int pos = spinner.getSelectedItemPosition();
+            if (pos >= 0 && pos < allowed.size()) {
+                final String selected = allowed.get(pos);
+                changeHobby(character, selected, true, Math.max(0, character.getHobbySpellListRank(selected) - 1));
+                refresh.run();
+            }
+        });
+        plus.setOnClickListener(v -> {
+            final int pos = spinner.getSelectedItemPosition();
+            if (pos >= 0 && pos < allowed.size()) {
+                final String selected = allowed.get(pos);
+                changeHobby(character, selected, true, character.getHobbySpellListRank(selected) + 1);
+                refresh.run();
+            }
+        });
+        refresh.run();
+
+        // Show already assigned spell-list hobby ranks for clarity.
+        for (final Map.Entry<String, Integer> entry : character.getHobbySpellListRanks().entrySet()) {
+            if (entry.getValue() == null || entry.getValue() <= 0) {
+                continue;
+            }
+            container.addView(label(getString(R.string.culture_hobby_rank, resolveName(entry.getKey(), true), entry.getValue())));
         }
     }
 
@@ -388,5 +536,52 @@ public class CultureDetailsFragment extends Fragment {
         label.setText(text);
         label.setPadding(0, 8, 0, 8);
         return label;
+    }
+
+    private List<String> displayNames(List<String> ids, boolean spellList) {
+        final List<String> names = new ArrayList<>();
+        for (final String id : ids) {
+            names.add(resolveName(id, spellList));
+        }
+        return names;
+    }
+
+    private String resolveName(String id, boolean spellList) {
+        try {
+            if (!spellList) {
+                final com.softwaremagico.librodeesher.skill.Skill skill = RulesCatalog.getInstance().getSkill(id);
+                if (skill != null) {
+                    return ElementAdapter.displayName(skill);
+                }
+                final com.softwaremagico.librodeesher.category.Category category = RulesCatalog.getInstance().getCategory(id);
+                if (category != null) {
+                    return ElementAdapter.displayName(category);
+                }
+            } else {
+                final com.softwaremagico.librodeesher.magic.MagicSpellList list = RulesCatalog.getInstance().getSpellList(id);
+                if (list != null) {
+                    return ElementAdapter.displayName(list);
+                }
+            }
+        } catch (Exception ignored) {
+            // Fall back to raw id.
+        }
+        return id;
+    }
+
+    private static final class ChoiceRow {
+        private final int grantIndex;
+        private final int subIndex;
+        private final boolean spellList;
+        private final List<String> optionIds;
+        private final Spinner spinner;
+
+        private ChoiceRow(int grantIndex, int subIndex, boolean spellList, List<String> optionIds, Spinner spinner) {
+            this.grantIndex = grantIndex;
+            this.subIndex = subIndex;
+            this.spellList = spellList;
+            this.optionIds = optionIds;
+            this.spinner = spinner;
+        }
     }
 }
