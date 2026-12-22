@@ -180,10 +180,13 @@ public class SkillsFragment extends Fragment {
         }
 
         // Toggle expand/collapse. Only one category shows its skills at a time.
-        header.setOnClickListener(v -> {
+        final View.OnClickListener toggle = v -> {
             selectedCategoryId = expanded ? null : categoryId;
             renderSkills();
-        });
+        };
+        header.setOnClickListener(toggle);
+        nameView.setOnClickListener(toggle);
+        expandView.setOnClickListener(toggle);
         container.addView(header);
 
         if (!expanded) {

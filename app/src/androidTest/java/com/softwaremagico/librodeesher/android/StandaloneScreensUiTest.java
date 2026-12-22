@@ -49,15 +49,16 @@ public class StandaloneScreensUiTest {
         // The bottom tab opens SkillsDetailedFragment; only the submenu opens SkillsFragment.
         onView(withId(R.id.navigation_sheet)).perform(UiViews.clickDirectly());
         UiMenus.clickNested(R.string.development, R.string.navigation_skills);
-        onView(withId(R.id.skills_remaining)).perform(UiViews.waitForDisplayed(60_000));
-        onView(withId(R.id.skills_category_spinner)).perform(UiViews.selectSpinnerPosition(1));
-        UiViews.safely(() -> onView(withId(R.id.skills_container))
+        onView(withId(R.id.accordion_remaining)).perform(UiViews.waitForDisplayed(60_000));
+        UiViews.safely(() -> onView(withId(R.id.accordion_container))
                 .perform(UiViews.waitForChildCount(1, 60_000)));
+        onView(withId(R.id.accordion_container))
+                .perform(UiViews.clickFirst(R.id.accordion_container, R.id.item_category_name));
 
-        UiViews.safely(() -> onView(withId(R.id.skills_container))
-                .perform(UiViews.clickFirstEnabled(R.id.skills_container, R.id.item_skill_plus)));
-        UiViews.safely(() -> onView(withId(R.id.skills_container))
-                .perform(UiViews.clickFirst(R.id.skills_container, R.id.item_skill_minus)));
+        UiViews.safely(() -> onView(withId(R.id.accordion_container))
+                .perform(UiViews.clickFirstEnabled(R.id.accordion_container, R.id.item_skill_plus)));
+        UiViews.safely(() -> onView(withId(R.id.accordion_container))
+                .perform(UiViews.clickFirst(R.id.accordion_container, R.id.item_skill_minus)));
         UiDialogs.dismissAnyDialogIfPresent();
 
         onView(withId(R.id.skills_favourites)).perform(UiViews.clickDirectly());
@@ -92,7 +93,7 @@ public class StandaloneScreensUiTest {
         UiDialogs.dismissAnyDialogIfPresent();
 
         onView(withId(R.id.skills_random)).perform(UiViews.clickDirectly());
-        onView(withId(R.id.skills_remaining)).check(matches(isDisplayed()));
+        onView(withId(R.id.accordion_remaining)).check(matches(isDisplayed()));
 
         // The standalone skills destination is not in the bottom bar: pressing BACK returns to the
         // selected sheet tab, while clicking the already-selected tab would be a no-op.
