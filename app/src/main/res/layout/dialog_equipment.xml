@@ -60,6 +60,26 @@
             android:layout_height="wrap_content"
             android:text="@string/equipment_add_bonus" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/dialog_equipment_edit_bonus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/equipment_edit_bonus" />
+
+            <Button
+                android:id="@+id/dialog_equipment_remove_bonus"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/equipment_remove_bonus" />
+        </LinearLayout>
+
         <TextView
             android:id="@+id/dialog_equipment_bonus_list"
             android:layout_width="match_parent"

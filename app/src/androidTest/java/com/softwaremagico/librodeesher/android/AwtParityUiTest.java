@@ -86,6 +86,34 @@ public class AwtParityUiTest {
         onView(withId(R.id.perks_container)).check(matches(isDisplayed()));
     }
 
+    @Test
+    public void invalidCharacteristicsBudgetFallsBackToDefault() {
+        onView(withId(R.id.action_new_character)).perform(UiViews.clickDirectly());
+        UiDialogs.discardUnsavedChangesIfPrompted();
+        selectRaceCultureProfession();
+
+        openTab("Características");
+        android.os.SystemClock.sleep(300);
+        onView(withId(R.id.characteristics_points)).perform(scrollTo(), click());
+        onView(withText(R.string.characteristics_total_points)).inRoot(isDialog()).check(matches(isDisplayed()));
+        onView(org.hamcrest.Matchers.allOf(org.hamcrest.Matchers.instanceOf(android.widget.EditText.class), isDisplayed()))
+                .inRoot(isDialog())
+                .perform(replaceText("abc"));
+        onView(withText(R.string.age_apply)).inRoot(isDialog()).perform(click());
+
+        onView(withId(R.id.characteristics_points)).check(matches(withSubstring("/ 660")));
+    }
+
+    @Test
+    public void cultureDetailsRandomizeAppliesFromUi() {
+        createCompleteCharacter();
+
+        openTab("Cultura detallada");
+        onView(withId(R.id.culture_random)).perform(scrollTo(), click());
+        onView(withId(R.id.culture_container)).check(matches(isDisplayed()));
+    }
+
+
     private void selectRaceCultureProfession() {
         onView(withId(R.id.sex_spinner)).perform(UiViews.selectSpinnerPosition(1));
 

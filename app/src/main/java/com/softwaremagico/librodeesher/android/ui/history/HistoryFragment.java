@@ -41,7 +41,6 @@ import com.softwaremagico.librodeesher.skill.Skill;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /** Editable background: history points, languages, characteristic rolls and magic items. */
 public class HistoryFragment extends Fragment {
@@ -205,42 +204,110 @@ public class HistoryFragment extends Fragment {
     private void addLanguageSection(CharacterPlayer character, Background background) {
         container.addView(header(getString(R.string.history_languages_header)));
         addOptionalBackgroundLanguageSlots(character);
-        for (final Map.Entry<String, Integer> entry : background.getLanguageRanks().entrySet()) {
+        // The legacy panel offers one line per "Hablar"/"Escribir" language skill, so history
+        // points can be split independently between speaking and writing.
+        for (final String skillId : languageSkillIds(character, background)) {
+            final boolean speaking = skillId.startsWith("hablar");
+            final String languageId = languageIdOf(skillId);
+            final Skill skill;
+            final int maximum;
+            try {
+                skill = RulesCatalog.getInstance().getSkill(skillId);
+                maximum = speaking ? character.getLanguageMaxSpeakingRanks(languageId)
+                        : character.getLanguageMaxWritingRanks(languageId);
+            } catch (InvalidXmlElementException exception) {
+                AppLog.error("Cannot resolve language skill " + skillId, exception);
+                continue;
+            }
+            if (skill == null) {
+                continue;
+            }
+            final int current = character.getBackgroundLanguageSkillRank(skillId);
             final View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_stat, container, false);
-            ((TextView) row.findViewById(R.id.item_stat_name)).setText(entry.getKey());
-            ((TextView) row.findViewById(R.id.item_stat_value)).setText(String.valueOf(entry.getValue()));
+            ((TextView) row.findViewById(R.id.item_stat_name)).setText(ElementAdapter.displayName(skill));
+            ((TextView) row.findViewById(R.id.item_stat_value))
+                    .setText(getString(R.string.history_language_rank, ElementAdapter.displayName(skill),
+                            current, maximum));
             final Button remove = new Button(requireContext());
-            remove.setText(R.string.trainings_remove);
+            remove.setText(R.string.history_remove_language_rank);
+            remove.setEnabled(current > 0);
             remove.setOnClickListener(v -> {
-                setLanguageRank(character, entry.getKey(), Math.max(0, entry.getValue() - 20));
+                setLanguageSkillRank(character, skillId, Math.max(0, current - 20));
                 render();
             });
-            ((LinearLayout) row).addView(remove);
+            final Button add = new Button(requireContext());
+            add.setText(R.string.history_add_language_rank);
+            add.setEnabled(current < maximum && hasBackgroundPoint(character));
+            add.setOnClickListener(v -> {
+                if (!hasBackgroundPoint(character)) {
+                    Toast.makeText(requireContext(), R.string.history_no_options, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                setLanguageSkillRank(character, skillId, current + 20);
+                render();
+            });
+            final LinearLayout rowLayout = (LinearLayout) row;
+            rowLayout.addView(remove);
+            rowLayout.addView(add);
             container.addView(row);
         }
-        final Button add = new Button(requireContext());
-        add.setText(R.string.history_add_language);
-        add.setOnClickListener(v -> {
-            final List<String> languages = languageIds(character);
-            if (languages.isEmpty()) {
-                Toast.makeText(requireContext(), R.string.history_no_options, Toast.LENGTH_SHORT).show();
-                return;
-            }
-            ChoiceDialogs.selectOne(requireContext(), getString(R.string.history_add_language), languages,
-                    selected -> {
-                        setLanguageRank(character, selected,
-                                background.getHistoryLanguageRank(selected) + 20);
-                        render();
-                    });
-        });
-        container.addView(add);
     }
 
-    private void setLanguageRank(CharacterPlayer character, String languageId, int ranks) {
+    private boolean hasBackgroundPoint(CharacterPlayer character) {
         try {
-            character.setBackgroundLanguageRank(languageId, ranks);
+            return character.getRemainingBackgroundPoints() > 0;
         } catch (InvalidXmlElementException exception) {
-            AppLog.error("Cannot set background language rank", exception);
+            AppLog.error("Cannot check background points", exception);
+            return false;
+        }
+    }
+
+    private List<String> languageSkillIds(CharacterPlayer character, Background background) {
+        final List<String> ids = new ArrayList<>();
+        for (final String languageId : languageIds(character)) {
+            for (final String skillId : List.of("hablar" + capitalize(languageId),
+                    "escribir" + capitalize(languageId))) {
+                try {
+                    if (RulesCatalog.getInstance().getSkill(skillId) != null && !ids.contains(skillId)) {
+                        ids.add(skillId);
+                    }
+                } catch (InvalidXmlElementException exception) {
+                    // Not every language has both skills in every module set.
+                }
+            }
+        }
+        // Saved games key ranks by the skill's Spanish name; show those lines too.
+        try {
+            for (final com.softwaremagico.librodeesher.skill.Skill skill
+                    : RulesCatalog.getInstance().getSkills()) {
+                final String name = skill.getName() == null ? null : skill.getName().getSpanish();
+                if (name != null && background.getHistoryLanguageRank(name) > 0
+                        && (skill.getId().startsWith("hablar") || skill.getId().startsWith("escribir"))
+                        && !ids.contains(skill.getId())) {
+                    ids.add(skill.getId());
+                }
+            }
+        } catch (InvalidXmlElementException exception) {
+            AppLog.error("Cannot list saved language skills", exception);
+        }
+        return ids;
+    }
+
+    private String capitalize(String languageId) {
+        return Character.toUpperCase(languageId.charAt(0)) + languageId.substring(1);
+    }
+
+    private String languageIdOf(String skillId) {
+        final String withoutPrefix = skillId.startsWith("hablar") ? skillId.substring(6)
+                : skillId.substring(8);
+        return Character.toLowerCase(withoutPrefix.charAt(0)) + withoutPrefix.substring(1);
+    }
+
+    private void setLanguageSkillRank(CharacterPlayer character, String skillId, int ranks) {
+        try {
+            character.setBackgroundLanguageSkillRank(skillId, ranks);
+        } catch (Exception exception) {
+            AppLog.error("Cannot set background language skill rank", exception);
             Toast.makeText(requireContext(), R.string.creation_error, Toast.LENGTH_SHORT).show();
         }
     }
@@ -447,10 +514,11 @@ public class HistoryFragment extends Fragment {
                     remaining--;
                 }
             }
-            final List<String> languages = languageIds(character);
-            if (!languages.isEmpty() && character.getRemainingBackgroundPoints() > 0) {
-                final String language = languages.get((int) (Math.random() * languages.size()));
-                setLanguageRank(character, language, background.getHistoryLanguageRank(language) + 20);
+            final List<String> languageSkills = languageSkillIds(character, background);
+            if (!languageSkills.isEmpty() && character.getRemainingBackgroundPoints() > 0) {
+                final String skillId = languageSkills.get((int) (Math.random() * languageSkills.size()));
+                setLanguageSkillRank(character, skillId,
+                        character.getBackgroundLanguageSkillRank(skillId) + 20);
             }
             if (character.getRemainingBackgroundPoints() > 0) {
                 final CharacteristicAbbreviation[] values = CharacteristicAbbreviation.values();

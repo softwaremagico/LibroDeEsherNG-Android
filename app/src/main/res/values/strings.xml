@@ -144,6 +144,7 @@
     <string name="characteristics_race">Raza</string>
     <string name="characteristics_total">Total</string>
     <string name="characteristics_total_points">Puntos totales de características</string>
+    <string name="characteristics_total_points_reset">Valor no válido; se restaura el presupuesto estándar.</string>
 
     <!-- Skills development -->
     <string name="skills_remaining">Puntos de desarrollo restantes: %1$d</string>
@@ -157,6 +158,7 @@
     <string name="skills_bulk">Rangos de categoría</string>
     <string name="skills_random">Gastar aleatoriamente</string>
     <string name="skills_no_skills">No hay habilidades en esta categoría.</string>
+    <string name="skills_select_category">Despliega una categoría para ver sus habilidades.</string>
     <string name="skills_specialization_hint">Identificador de especialización</string>
     <string name="skills_ranks_hint">Rangos</string>
     <string name="skills_updated">Habilidades actualizadas.</string>
@@ -225,6 +227,9 @@
     <string name="history_optional_background_languages">Idiomas opcionales de trasfondo (raza)</string>
     <string name="history_optional_language_slot">Hueco %1$d (habla %2$d / escritura %3$d)</string>
     <string name="history_optional_language_none">Sin asignar</string>
+    <string name="history_language_rank">%1$s — rangos: %2$d/%3$d</string>
+    <string name="history_add_language_rank">Añadir rango de idioma</string>
+    <string name="history_remove_language_rank">Quitar rango de idioma</string>
     <string name="history_up_characteristic">Mejorar %1$s</string>
     <string name="history_magic_items_header">Objetos mágicos</string>
     <string name="history_add_magic_item">Añadir objeto mágico</string>
@@ -242,6 +247,9 @@
     <string name="equipment_bonus_name">ID de categoría/habilidad</string>
     <string name="equipment_bonus_value">Valor del bono</string>
     <string name="equipment_add_bonus">Añadir bono</string>
+    <string name="equipment_update_bonus">Guardar bono</string>
+    <string name="equipment_edit_bonus">Editar bono</string>
+    <string name="equipment_remove_bonus">Quitar bono</string>
     <string name="add">Añadir</string>
     <string name="save">Guardar</string>
     <string name="remove">Quitar</string>
@@ -312,6 +320,9 @@
     <string name="trainings_no_distributable_options">No hay opciones disponibles para repartir estos rangos.</string>
     <string name="trainings_special_items">Objetos especiales del adiestramiento</string>
     <string name="trainings_special_item_unknown">Objeto especial</string>
+    <string name="trainings_special_item_probability">%1$s (%2$d%%)</string>
+    <string name="trainings_special_random">Tirar dados</string>
+    <string name="trainings_special_roll">Tirada completada: %1$d objeto(s).</string>
     <string name="trainings_choices">Opciones de %1$s</string>
     <string name="trainings_choice">Opción %1$s %2$d</string>
     <string name="trainings_category">Categoría %1$d</string>

@@ -75,9 +75,9 @@ public class DevelopmentScreensUiTest {
             onView(withText(R.string.add)).inRoot(isDialog()).perform(click());
         });
         safe(() -> onView(withId(R.id.skills_random)).perform(click()));
-        safe(() -> {
-            onView(withId(R.id.skills_category_spinner)).perform(UiViews.selectSpinnerPosition(1));
-        });
+        // Accordion: tap a category header to expand its skills, then buy/sell a rank.
+        safe(() -> onView(withId(R.id.skills_container))
+                .perform(UiViews.clickFirst(R.id.skills_container, R.id.item_category_name)));
         safe(() -> onView(withId(R.id.skills_container))
                 .perform(UiViews.clickFirstEnabled(R.id.skills_container, R.id.item_skill_plus)));
         safe(() -> onView(withId(R.id.skills_container))
@@ -100,10 +100,8 @@ public class DevelopmentScreensUiTest {
             onView(withText(R.string.history_add_category)).perform(scrollTo(), click());
             chooseFirstDialogItem();
         });
-        safe(() -> {
-            onView(withText(R.string.history_add_language)).perform(scrollTo(), click());
-            chooseFirstDialogItem();
-        });
+        safe(() -> onView(withId(R.id.history_container)).perform(
+                UiViews.clickEnabledButtonWithText(label(R.string.history_add_language_rank))));
         safe(() -> onView(withText(label(R.string.history_up_characteristic, "CO")))
                 .perform(scrollTo(), click()));
         safe(() -> {
@@ -123,18 +121,23 @@ public class DevelopmentScreensUiTest {
         safe(() -> {
             onView(withText(R.string.equipment_add_magic)).perform(scrollTo(), click());
             fillEquipmentDialog("Anillo", "Protección");
-            onView(withId(R.id.dialog_equipment_bonus_name)).inRoot(isDialog())
-                    .perform(replaceText("bono"));
             onView(withId(R.id.dialog_equipment_bonus_value)).inRoot(isDialog()).perform(replaceText("2"));
             onView(withId(R.id.dialog_equipment_add_bonus)).inRoot(isDialog()).perform(click());
+            onView(withText(R.string.equipment_edit_bonus)).inRoot(isDialog()).perform(click());
+            onView(withId(R.id.dialog_equipment_bonus_value)).inRoot(isDialog()).perform(replaceText("3"));
+            onView(withText(R.string.equipment_update_bonus)).inRoot(isDialog()).perform(click());
+            onView(withText(R.string.equipment_remove_bonus)).inRoot(isDialog()).perform(click());
             onView(withText(R.string.add)).inRoot(isDialog()).perform(click());
         });
 
         development(R.string.navigation_resistances);
         onView(withId(R.id.resistances_container)).check(matches(isDisplayed()));
+        // "Categorías" now reuses the accordion Skills screen (category headers + expandable skills).
         development(R.string.navigation_categories);
-        safe(() -> onView(withId(R.id.categories_container))
-                .perform(UiViews.clickFirstEnabled(R.id.categories_container, R.id.item_skill_plus)));
+        safe(() -> onView(withId(R.id.skills_container))
+                .perform(UiViews.clickFirst(R.id.skills_container, R.id.item_category_name)));
+        safe(() -> onView(withId(R.id.skills_container))
+                .perform(UiViews.clickFirstEnabled(R.id.skills_container, R.id.item_skill_plus)));
         development(R.string.navigation_weapon_tiers);
         safe(() -> {
             onView(withId(R.id.weapon_tiers_container))

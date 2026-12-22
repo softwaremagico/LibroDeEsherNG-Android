@@ -19,6 +19,7 @@ import com.softwaremagico.librodeesher.android.R;
 import com.softwaremagico.librodeesher.android.session.CharacterManager;
 import com.softwaremagico.librodeesher.character.CharacterPlayer;
 import com.softwaremagico.librodeesher.characteristic.CharacteristicAbbreviation;
+import com.softwaremagico.librodeesher.characteristic.Characteristics;
 import com.softwaremagico.librodeesher.exceptions.InvalidXmlElementException;
 import com.softwaremagico.librodeesher.profession.Profession;
 import com.softwaremagico.librodeesher.random.RandomCharacterPlayer;
@@ -126,8 +127,10 @@ public class CharacteristicsFragment extends Fragment {
             final int spent = character.getCharacteristicsTemporalPointsSpent();
             final int total = character.getCharacteristicsTemporalTotalPoints();
             if (pointsText != null) {
-                pointsText.setText(spent + " / " + total + "  (toca para ajustar total)");
-                pointsText.setOnClickListener(v -> showTotalPointsDialog(character, total));
+                pointsText.setText(spent + " / " + total
+                        + (character.isCharacteristicsConfirmed() ? "" : "  (toca para ajustar total)"));
+                pointsText.setOnClickListener(character.isCharacteristicsConfirmed() ? null
+                        : v -> showTotalPointsDialog(character, total));
             }
             if (confirmButton != null) {
                 // Kept only as a test hook; creation completes as soon as the points are spent.
@@ -164,7 +167,11 @@ public class CharacteristicsFragment extends Fragment {
                         character.setCharacteristicsTemporalTotalPoints(value);
                         render();
                     } catch (Exception ignored) {
-                        // ignore invalid input
+                        // The legacy window falls back to the standard budget on malformed input.
+                        character.setCharacteristicsTemporalTotalPoints(Characteristics.TOTAL_CHARACTERISTICS_POINTS);
+                        Toast.makeText(requireContext(), R.string.characteristics_total_points_reset,
+                                Toast.LENGTH_SHORT).show();
+                        render();
                     }
                 })
                 .setNegativeButton(R.string.cancel, null)

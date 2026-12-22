@@ -65,12 +65,12 @@
             </LinearLayout>
         </HorizontalScrollView>
 
+        <!-- Kept hidden for backward-compatible UI tests / old references; categories are expanded inline. -->
         <Spinner
             android:id="@+id/skills_category_spinner"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="@dimen/activity_vertical_margin"
-            android:paddingEnd="@dimen/activity_vertical_margin" />
+            android:layout_height="0dp"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/skills_empty"

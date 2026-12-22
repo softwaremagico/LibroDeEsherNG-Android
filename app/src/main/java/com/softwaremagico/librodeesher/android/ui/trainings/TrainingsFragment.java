@@ -366,7 +366,8 @@ public class TrainingsFragment extends Fragment {
             final String desc = (item.getDescription() == null || item.getDescription().getTranslatedText() == null
                     || item.getDescription().getTranslatedText().isEmpty())
                     ? "" : (" (" + item.getDescription().getTranslatedText() + ")");
-            names.add(name + desc);
+            final int probability = item.getProbability() == null ? 0 : item.getProbability();
+            names.add(getString(R.string.trainings_special_item_probability, name + desc, probability));
         }
         new androidx.appcompat.app.AlertDialog.Builder(requireContext())
                 .setTitle(R.string.trainings_special_items)
@@ -380,8 +381,35 @@ public class TrainingsFragment extends Fragment {
                         Toast.makeText(requireContext(), R.string.trainings_error, Toast.LENGTH_LONG).show();
                     }
                 })
+                .setNeutralButton(R.string.trainings_special_random, (dialog, which) ->
+                        rollSpecialItems(character, training, items))
                 .setNegativeButton(R.string.cancel, null)
                 .show();
+    }
+
+    /** Mirrors the legacy {@code TrainingProbability#setRandomObjects} roll exactly. */
+    private void rollSpecialItems(CharacterPlayer character,
+                                  com.softwaremagico.librodeesher.training.Training training,
+                                  List<com.softwaremagico.librodeesher.training.TrainingSpecialItem> items) {
+        int accepted = 1;
+        int applied = 0;
+        try {
+            for (int i = 0; i < items.size(); i++) {
+                final int probability = items.get(i).getProbability() == null ? 0 : items.get(i).getProbability();
+                final int roll = (int) (Math.random() * 100);
+                if (roll < probability / accepted) {
+                    character.applyTrainingSpecialItem(training, i);
+                    applied++;
+                    accepted++;
+                }
+            }
+            requireActivity().invalidateOptionsMenu();
+            Toast.makeText(requireContext(), getString(R.string.trainings_special_roll, applied),
+                    Toast.LENGTH_SHORT).show();
+        } catch (Exception exception) {
+            AppLog.error("Cannot roll training special items", exception);
+            Toast.makeText(requireContext(), R.string.trainings_error, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void addDistributionRows(CharacterPlayer character, LinearLayout layout, Training training,

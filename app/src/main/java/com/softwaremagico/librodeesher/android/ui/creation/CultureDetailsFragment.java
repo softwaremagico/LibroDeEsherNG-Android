@@ -102,6 +102,7 @@ public class CultureDetailsFragment extends Fragment {
             final List<Spinner> categorySpinners = new ArrayList<>();
             final List<Integer> categorySpinnerGrantIndexes = new ArrayList<>();
             final List<ChoiceRow> choiceRows = new ArrayList<>();
+            final List<GrantDistributionRow> distributions = new ArrayList<>();
             for (int i = 0; i < grants.size(); i++) {
                 final TrainingCategoryGrant grant = grants.get(i);
                 final List<String> options = grant.getCategoryOptions();
@@ -152,7 +153,7 @@ public class CultureDetailsFragment extends Fragment {
                 }
             }
             final Runnable apply = () -> applyAdolescence(character, culture, grants, categorySpinners,
-                    categorySpinnerGrantIndexes, choiceRows);
+                    categorySpinnerGrantIndexes, choiceRows, distributions);
             final AdapterView.OnItemSelectedListener listener = new AdapterView.OnItemSelectedListener() {
                 @Override
                 public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -169,7 +170,10 @@ public class CultureDetailsFragment extends Fragment {
             for (final ChoiceRow row : choiceRows) {
                 row.spinner.setOnItemSelectedListener(listener);
             }
-            if (categorySpinners.isEmpty() && choiceRows.isEmpty()) {
+            // Free ranks left by a grant (legacy "rangos a distribuir") get the same automatic
+            // apply behaviour as the category/skill spinners above.
+            addGrantDistributionRows(grants, categorySpinners, categorySpinnerGrantIndexes, distributions, apply);
+            if (categorySpinners.isEmpty() && choiceRows.isEmpty() && distributions.isEmpty()) {
                 apply.run();
             }
         }
@@ -194,7 +198,8 @@ public class CultureDetailsFragment extends Fragment {
 
     private void applyAdolescence(CharacterPlayer character, Culture culture,
                                   List<TrainingCategoryGrant> grants, List<Spinner> categorySpinners,
-                                  List<Integer> categorySpinnerGrantIndexes, List<ChoiceRow> choiceRows) {
+                                  List<Integer> categorySpinnerGrantIndexes, List<ChoiceRow> choiceRows,
+                                  List<GrantDistributionRow> distributions) {
         final Map<Integer, String> categories = new HashMap<>();
         for (int i = 0; i < grants.size(); i++) {
             final List<String> options = grants.get(i).getCategoryOptions();
@@ -222,7 +227,8 @@ public class CultureDetailsFragment extends Fragment {
         }
         try {
             character.applyCultureAdolescenceRanks(culture, categories,
-                    skills.isEmpty() ? null : skills, null);
+                    skills.isEmpty() ? null : skills, collectDistributions(distributions, false),
+                    spellLists.isEmpty() ? null : spellLists, collectDistributions(distributions, true));
             requireActivity().invalidateOptionsMenu();
             Toast.makeText(requireContext(), R.string.creation_applied, Toast.LENGTH_SHORT).show();
         } catch (Exception exception) {
@@ -489,7 +495,8 @@ public class CultureDetailsFragment extends Fragment {
                     }
                 }
             }
-            character.applyCultureAdolescenceRanks(culture, categories, skills, null);
+            character.applyCultureAdolescenceRanks(culture, categories, skills, null,
+                    spellLists.isEmpty() ? null : spellLists, null);
             final List<String> languages = languageIds(character, character.getRace(), culture);
             int languageIndex = 0;
             final Race race = character.getRace();
@@ -567,6 +574,328 @@ public class CultureDetailsFragment extends Fragment {
             // Fall back to raw id.
         }
         return id;
+    }
+
+    /** Adds the "rangos a distribuir" controls left over by each adolescence grant. */
+    private void addGrantDistributionRows(List<TrainingCategoryGrant> grants, List<Spinner> categorySpinners,
+                                          List<Integer> categorySpinnerGrantIndexes,
+                                          List<GrantDistributionRow> distributions, Runnable apply) {
+        final CharacterPlayer character = CharacterManager.getInstance().getSelectedCharacter();
+        for (int i = 0; i < grants.size(); i++) {
+            final TrainingCategoryGrant grant = grants.get(i);
+            final int remainingSkillRanks = remainingFreeRanks(grant, false);
+            final int remainingSpellRanks = remainingFreeRanks(grant, true);
+            if (remainingSkillRanks <= 0 && remainingSpellRanks <= 0) {
+                continue;
+            }
+            final Spinner categorySpinner = findCategorySpinner(i, categorySpinners, categorySpinnerGrantIndexes);
+            final boolean hasSpellListGrants = grant.getSpellLists() != null && !grant.getSpellLists().isEmpty();
+            final boolean spellCategory = isSpellListCategory(grant);
+            if (remainingSpellRanks > 0 && (hasSpellListGrants || spellCategory)) {
+                addDistributionBlock(character, i, true, remainingSpellRanks, grant, null,
+                        distributions, null, apply);
+            } else if (remainingSkillRanks > 0) {
+                addDistributionBlock(character, i, false, remainingSkillRanks, grant,
+                        selectedCategoryId(grant, categorySpinner), distributions, categorySpinner, apply);
+            }
+        }
+    }
+
+    private Spinner findCategorySpinner(int grantIndex, List<Spinner> spinners, List<Integer> grantIndexes) {
+        for (int i = 0; i < grantIndexes.size() && i < spinners.size(); i++) {
+            if (grantIndexes.get(i) == grantIndex) {
+                return spinners.get(i);
+            }
+        }
+        return null;
+    }
+
+    private boolean isSpellListCategory(TrainingCategoryGrant grant) {
+        if (grant.getCategoryOptions() == null) {
+            return false;
+        }
+        for (final String categoryId : grant.getCategoryOptions()) {
+            if (com.softwaremagico.librodeesher.magic.MagicListType.fromCategoryId(categoryId) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private int remainingFreeRanks(TrainingCategoryGrant grant, boolean spellLists) {
+        int namedRanks = 0;
+        if (spellLists) {
+            if (grant.getSpellLists() == null) {
+                return 0;
+            }
+            for (final TrainingSpellListGrant nested : grant.getSpellLists()) {
+                namedRanks += nested.getRanksToDistribute() == null ? 0 : nested.getRanksToDistribute();
+            }
+        } else {
+            if (grant.getSkills() == null) {
+                return Math.max(0, grant.getRanksToDistribute() == null ? 0 : grant.getRanksToDistribute());
+            }
+            for (final TrainingSkillGrant nested : grant.getSkills()) {
+                namedRanks += nested.getRanksToDistribute() == null ? 0 : nested.getRanksToDistribute();
+            }
+        }
+        final int total = grant.getRanksToDistribute() == null ? 0 : grant.getRanksToDistribute();
+        return Math.max(0, total - namedRanks);
+    }
+
+    private String selectedCategoryId(TrainingCategoryGrant grant, Spinner categorySpinner) {
+        final List<String> options = grant.getCategoryOptions();
+        if (options == null || options.isEmpty()) {
+            return null;
+        }
+        if (categorySpinner != null) {
+            final int position = categorySpinner.getSelectedItemPosition();
+            if (position >= 0 && position < options.size()) {
+                return options.get(position);
+            }
+        }
+        return options.get(0);
+    }
+
+    private void addDistributionBlock(CharacterPlayer character, int grantIndex, boolean spellListBlock,
+                                      int remainingRanks, TrainingCategoryGrant grant, String categoryId,
+                                      List<GrantDistributionRow> distributions, Spinner categorySpinner,
+                                      Runnable apply) {
+        container.addView(label(getString(spellListBlock ? R.string.trainings_distribute_spell_lists
+                : R.string.trainings_distribute_skills, remainingRanks)));
+        final List<String> named = namedIds(grant, spellListBlock);
+        final int maxSkills = grant.getMaxSkills() == null ? Integer.MAX_VALUE : grant.getMaxSkills();
+        final int minSkills = grant.getMinSkills() == null ? 0 : grant.getMinSkills();
+        final int maxAdditional = Math.max(0, maxSkills == Integer.MAX_VALUE ? Integer.MAX_VALUE : maxSkills - named.size());
+        final int minAdditional = Math.max(0, minSkills - named.size());
+        if (maxAdditional == 0) {
+            container.addView(label(getString(R.string.trainings_no_distributable_options)));
+            return;
+        }
+        final LinearLayout rowsContainer = new LinearLayout(requireContext());
+        rowsContainer.setOrientation(LinearLayout.VERTICAL);
+        container.addView(rowsContainer);
+        final List<String> optionIds = new ArrayList<>();
+        final List<Spinner> optionSpinners = new ArrayList<>();
+        final List<Spinner> rankSpinners = new ArrayList<>();
+
+        final Runnable rebuild = () -> {
+            rowsContainer.removeAllViews();
+            optionIds.clear();
+            optionSpinners.clear();
+            rankSpinners.clear();
+            final List<String> available = spellListBlock ? spellListOptionIds(character, grant)
+                    : skillOptionIds(character, grant, categoryId);
+            for (final String id : available) {
+                if (!optionIds.contains(id)) {
+                    optionIds.add(id);
+                }
+            }
+            if (optionIds.isEmpty()) {
+                rowsContainer.addView(label(getString(R.string.trainings_no_distributable_options)));
+                return;
+            }
+            int rows = Math.max(minAdditional, 1);
+            rows = Math.min(rows, optionIds.size());
+            rows = Math.max(rows, Math.min(remainingRanks, optionIds.size()));
+            rows = Math.min(rows, maxAdditional);
+            if (rows <= 0) {
+                rows = Math.min(1, optionIds.size());
+            }
+            final int[] defaults = new int[rows];
+            int left = remainingRanks;
+            for (int row = 0; row < rows; row++) {
+                int value = left / (rows - row);
+                if (value == 0 && left > 0) {
+                    value = 1;
+                }
+                value = Math.min(value, left);
+                defaults[row] = value;
+                left -= value;
+            }
+            if (left > 0) {
+                defaults[0] += left;
+            }
+            for (int row = 0; row < rows; row++) {
+                final LinearLayout rowView = new LinearLayout(requireContext());
+                rowView.setOrientation(LinearLayout.HORIZONTAL);
+                final Spinner optionSpinner = new Spinner(requireContext());
+                final List<String> names = new ArrayList<>();
+                for (final String id : optionIds) {
+                    names.add(resolveName(id, spellListBlock));
+                }
+                optionSpinner.setAdapter(new ArrayAdapter<>(requireContext(),
+                        android.R.layout.simple_spinner_dropdown_item, names));
+                optionSpinner.setSelection(row % names.size());
+                final Spinner rankSpinner = new Spinner(requireContext());
+                final List<Integer> ranks = new ArrayList<>();
+                for (int rank = 0; rank <= remainingRanks; rank++) {
+                    ranks.add(rank);
+                }
+                rankSpinner.setAdapter(new ArrayAdapter<>(requireContext(),
+                        android.R.layout.simple_spinner_dropdown_item, ranks));
+                rankSpinner.setSelection(Math.min(defaults[row], remainingRanks));
+                rowView.addView(optionSpinner, new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 2f));
+                rowView.addView(rankSpinner, new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                rowsContainer.addView(rowView);
+                optionSpinners.add(optionSpinner);
+                rankSpinners.add(rankSpinner);
+            }
+        };
+        rebuild.run();
+        if (categorySpinner != null && !spellListBlock) {
+            final AdapterView.OnItemSelectedListener previous = categorySpinner.getOnItemSelectedListener();
+            categorySpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    if (previous != null) {
+                        previous.onItemSelected(parent, view, position, id);
+                    }
+                    rebuild.run();
+                    apply.run();
+                }
+
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {
+                    if (previous != null) {
+                        previous.onNothingSelected(parent);
+                    }
+                }
+            });
+        }
+        distributions.add(new GrantDistributionRow(grantIndex, spellListBlock, optionIds,
+                optionSpinners, rankSpinners));
+    }
+
+    private List<String> namedIds(TrainingCategoryGrant grant, boolean spellListBlock) {
+        final List<String> named = new ArrayList<>();
+        if (spellListBlock) {
+            if (grant.getSpellLists() != null) {
+                for (final TrainingSpellListGrant nested : grant.getSpellLists()) {
+                    if (!nested.isChoice() && nested.getSpellListOptions() != null
+                            && !nested.getSpellListOptions().isEmpty()) {
+                        named.add(nested.getSpellListOptions().get(0));
+                    }
+                }
+            }
+        } else if (grant.getSkills() != null) {
+            for (final TrainingSkillGrant nested : grant.getSkills()) {
+                if (!nested.isChoice() && nested.getSkillOptions() != null
+                        && !nested.getSkillOptions().isEmpty()) {
+                    named.add(nested.getSkillOptions().get(0));
+                }
+            }
+        }
+        return named;
+    }
+
+    private List<String> skillOptionIds(CharacterPlayer character, TrainingCategoryGrant grant, String categoryId) {
+        final List<String> ids = new ArrayList<>();
+        try {
+            final List<String> categories = new ArrayList<>();
+            if (categoryId != null) {
+                categories.addAll(character.expandCategoryWildcards(List.of(categoryId)));
+            } else if (grant.getCategoryOptions() != null) {
+                categories.addAll(character.expandCategoryWildcards(grant.getCategoryOptions()));
+            }
+            for (final String expanded : categories) {
+                final com.softwaremagico.librodeesher.category.Category category =
+                        RulesCatalog.getInstance().getCategory(expanded);
+                if (category == null) {
+                    continue;
+                }
+                if (category.hasDynamicSkills()) {
+                    for (final com.softwaremagico.librodeesher.weapon.Weapon weapon
+                            : RulesCatalog.getInstance().getWeapons()) {
+                        if (expanded.equals(weapon.getCategoryId())) {
+                            ids.add(weapon.getId());
+                        }
+                    }
+                } else if (category.getSkills() != null) {
+                    ids.addAll(category.getSkills());
+                }
+            }
+        } catch (Exception exception) {
+            AppLog.error("Cannot resolve adolescence distribution skills", exception);
+        }
+        ids.removeAll(namedIds(grant, false));
+        return ids;
+    }
+
+    private List<String> spellListOptionIds(CharacterPlayer character, TrainingCategoryGrant grant) {
+        final List<String> ids = new ArrayList<>();
+        if (grant.getSpellLists() != null) {
+            for (final TrainingSpellListGrant nested : grant.getSpellLists()) {
+                if (nested.getSpellListOptions() != null) {
+                    ids.addAll(nested.getSpellListOptions());
+                }
+            }
+        }
+        if (ids.isEmpty() && grant.getCategoryOptions() != null) {
+            try {
+                for (final String categoryId : grant.getCategoryOptions()) {
+                    final com.softwaremagico.librodeesher.magic.MagicListType type =
+                            com.softwaremagico.librodeesher.magic.MagicListType.fromCategoryId(categoryId);
+                    if (type == null) {
+                        continue;
+                    }
+                    for (final com.softwaremagico.librodeesher.magic.MagicSpellList list
+                            : RulesCatalog.getInstance().getSpellLists()) {
+                        if (character.classifySpellList(list.getId()) == type) {
+                            ids.add(list.getId());
+                        }
+                    }
+                }
+            } catch (Exception exception) {
+                AppLog.error("Cannot resolve adolescence distribution spell lists", exception);
+            }
+        }
+        ids.removeAll(namedIds(grant, true));
+        return ids;
+    }
+
+    private Map<Integer, Map<String, Integer>> collectDistributions(List<GrantDistributionRow> rows,
+                                                                    boolean spellListBlock) {
+        final Map<Integer, Map<String, Integer>> result = new HashMap<>();
+        for (final GrantDistributionRow row : rows) {
+            if (row.spellListBlock != spellListBlock) {
+                continue;
+            }
+            final Map<String, Integer> ranks = result.computeIfAbsent(row.grantIndex, key -> new HashMap<>());
+            for (int i = 0; i < row.optionSpinners.size() && i < row.rankSpinners.size(); i++) {
+                final int optionPosition = row.optionSpinners.get(i).getSelectedItemPosition();
+                final Integer selectedRanks = (Integer) row.rankSpinners.get(i).getSelectedItem();
+                if (selectedRanks == null || selectedRanks <= 0 || optionPosition < 0
+                        || optionPosition >= row.optionIds.size()) {
+                    continue;
+                }
+                final String id = row.optionIds.get(optionPosition);
+                ranks.put(id, ranks.getOrDefault(id, 0) + selectedRanks);
+            }
+            if (ranks.isEmpty()) {
+                result.remove(row.grantIndex);
+            }
+        }
+        return result.isEmpty() ? null : result;
+    }
+
+    private static final class GrantDistributionRow {
+        private final int grantIndex;
+        private final boolean spellListBlock;
+        private final List<String> optionIds;
+        private final List<Spinner> optionSpinners;
+        private final List<Spinner> rankSpinners;
+
+        private GrantDistributionRow(int grantIndex, boolean spellListBlock, List<String> optionIds,
+                                     List<Spinner> optionSpinners, List<Spinner> rankSpinners) {
+            this.grantIndex = grantIndex;
+            this.spellListBlock = spellListBlock;
+            this.optionIds = optionIds;
+            this.optionSpinners = optionSpinners;
+            this.rankSpinners = rankSpinners;
+        }
     }
 
     private static final class ChoiceRow {

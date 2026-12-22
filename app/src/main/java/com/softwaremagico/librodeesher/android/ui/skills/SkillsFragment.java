@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
@@ -37,9 +38,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Spends the selected character's remaining development points on the current level's skills,
- * grouped one category at a time (chosen with a spinner). Each row raises or lowers a skill's ranks
- * through {@link CharacterPlayer#setCurrentLevelSkillRanks}.
+ * Spends the selected character's remaining development points on the current level's skills.
+ * Categories are shown as an accordion: tapping a category expands its skills inline and collapses
+ * any previously expanded category (ThinkMachine-style detail disclosure).
  */
 public class SkillsFragment extends Fragment {
 
@@ -127,27 +128,16 @@ public class SkillsFragment extends Fragment {
             return;
         }
         emptyText.setVisibility(View.GONE);
-        categorySpinner.setVisibility(View.VISIBLE);
-        if (selectedCategoryId == null || !categoryIds.contains(selectedCategoryId)) {
-            selectedCategoryId = categoryIds.get(0);
+        categorySpinner.setVisibility(View.GONE); // accordion replaces the spinner
+        if (selectedCategoryId != null && !categoryIds.contains(selectedCategoryId)) {
+            selectedCategoryId = null;
         }
-        final ArrayAdapter<String> adapter = new ArrayAdapter<>(requireContext(),
-                android.R.layout.simple_spinner_item, categoryNames());
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        populatingSpinner = true;
-        categorySpinner.setAdapter(adapter);
-        categorySpinner.setSelection(categoryIds.indexOf(selectedCategoryId));
-        populatingSpinner = false;
         renderSkills();
     }
 
     private void renderSkills() {
         container.removeAllViews();
         final CharacterPlayer character = CharacterManager.getInstance().getSelectedCharacter();
-        final List<Skill> skills = skillsByCategory.get(selectedCategoryId);
-        if (skills == null) {
-            return;
-        }
         final int remaining;
         try {
             remaining = character.getRemainingDevelopmentPoints();
@@ -155,13 +145,93 @@ public class SkillsFragment extends Fragment {
             AppLog.error("Cannot load development points", exception);
             return;
         }
+        for (final String categoryId : categoryIds) {
+            addCategorySection(character, categoryId, remaining);
+        }
+    }
+
+    private void addCategorySection(CharacterPlayer character, String categoryId, int remaining) {
+        final boolean expanded = categoryId.equals(selectedCategoryId);
+        final View header = LayoutInflater.from(requireContext())
+                .inflate(R.layout.item_category_accordion, container, false);
+        final TextView expandView = header.findViewById(R.id.item_category_expand);
+        final TextView nameView = header.findViewById(R.id.item_category_name);
+        final TextView ranksView = header.findViewById(R.id.item_category_ranks);
+        final TextView costView = header.findViewById(R.id.item_category_cost);
+        final ImageButton minus = header.findViewById(R.id.item_category_minus);
+        final ImageButton plus = header.findViewById(R.id.item_category_plus);
+
+        expandView.setText(expanded ? "▾" : "▸");
+        nameView.setText(categoryName(categoryId));
+        try {
+            final int ranks = character.getCurrentLevelCategoryRanks(categoryId);
+            final Integer cost = character.getCategoryDevelopmentCost(categoryId, ranks);
+            ranksView.setText(String.valueOf(ranks));
+            costView.setText(cost == null ? "-" : String.valueOf(cost));
+            minus.setEnabled(ranks > 0);
+            minus.setOnClickListener(v -> changeCategoryRanks(categoryId, ranks - 1));
+            plus.setEnabled(cost != null && cost <= remaining);
+            plus.setOnClickListener(v -> changeCategoryRanks(categoryId, ranks + 1));
+        } catch (Exception exception) {
+            ranksView.setText("-");
+            costView.setText("-");
+            minus.setEnabled(false);
+            plus.setEnabled(false);
+        }
+
+        // Toggle expand/collapse. Only one category shows its skills at a time.
+        header.setOnClickListener(v -> {
+            selectedCategoryId = expanded ? null : categoryId;
+            renderSkills();
+        });
+        container.addView(header);
+
+        if (!expanded) {
+            return;
+        }
+        final List<Skill> skills = skillsByCategory.get(categoryId);
+        if (skills == null) {
+            return;
+        }
+        final LinearLayout skillsContainer = new LinearLayout(requireContext());
+        skillsContainer.setOrientation(LinearLayout.VERTICAL);
+        skillsContainer.setPadding(dp(12), 0, 0, dp(4));
         for (final Skill skill : skills) {
             try {
-                addRow(character, skill, remaining);
+                addSkillRow(character, skillsContainer, skill, remaining);
             } catch (InvalidXmlElementException exception) {
                 AppLog.error("Cannot render skill " + skill.getId(), exception);
             }
         }
+        container.addView(skillsContainer);
+    }
+
+    private int dp(int value) {
+        final float density = getResources().getDisplayMetrics().density;
+        return Math.round(value * density);
+    }
+
+    private void addSkillRow(CharacterPlayer character, LinearLayout target, Skill skill, int remaining)
+            throws InvalidXmlElementException {
+        final int ranks = character.getSkillCurrentLevelRanks(skill.getId());
+        final Integer cost = character.getSkillDevelopmentCost(skill.getId(), ranks);
+
+        final View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_skill, target, false);
+        final TextView nameView = row.findViewById(R.id.item_skill_name);
+        final TextView infoView = row.findViewById(R.id.item_skill_info);
+        final TextView ranksView = row.findViewById(R.id.item_skill_ranks);
+        final View minus = row.findViewById(R.id.item_skill_minus);
+        final View plus = row.findViewById(R.id.item_skill_plus);
+
+        nameView.setText(ElementAdapter.displayName(skill));
+        infoView.setText(getString(R.string.skills_rank_cost, ranks, cost == null ? "-" : String.valueOf(cost)));
+        ranksView.setText(String.valueOf(ranks));
+
+        minus.setEnabled(ranks > 0);
+        minus.setOnClickListener(v -> changeRanks(skill, ranks - 1));
+        plus.setEnabled(cost != null && cost <= remaining);
+        plus.setOnClickListener(v -> changeRanks(skill, ranks + 1));
+        target.addView(row);
     }
 
     private List<Skill> editableSkills(CharacterPlayer character) throws InvalidXmlElementException {
@@ -216,26 +286,21 @@ public class SkillsFragment extends Fragment {
         return categoryId;
     }
 
-    private void addRow(CharacterPlayer character, Skill skill, int remaining) throws InvalidXmlElementException {
-        final int ranks = character.getSkillCurrentLevelRanks(skill.getId());
-        final Integer cost = character.getSkillDevelopmentCost(skill.getId(), ranks);
-
-        final View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_skill, container, false);
-        final TextView nameView = row.findViewById(R.id.item_skill_name);
-        final TextView infoView = row.findViewById(R.id.item_skill_info);
-        final TextView ranksView = row.findViewById(R.id.item_skill_ranks);
-        final View minus = row.findViewById(R.id.item_skill_minus);
-        final View plus = row.findViewById(R.id.item_skill_plus);
-
-        nameView.setText(ElementAdapter.displayName(skill));
-        infoView.setText(getString(R.string.skills_rank_cost, ranks, cost == null ? "-" : String.valueOf(cost)));
-        ranksView.setText(String.valueOf(ranks));
-
-        minus.setEnabled(ranks > 0);
-        minus.setOnClickListener(v -> changeRanks(skill, ranks - 1));
-        plus.setEnabled(cost != null && cost <= remaining);
-        plus.setOnClickListener(v -> changeRanks(skill, ranks + 1));
-        container.addView(row);
+    private void changeCategoryRanks(String categoryId, int ranks) {
+        if (ranks < 0) {
+            return;
+        }
+        try {
+            if (CharacterManager.getInstance().getSelectedCharacter().setCurrentLevelCategoryRanks(categoryId, ranks)) {
+                requireActivity().invalidateOptionsMenu();
+                render();
+            } else {
+                Toast.makeText(requireContext(), R.string.skills_error, Toast.LENGTH_SHORT).show();
+            }
+        } catch (InvalidXmlElementException exception) {
+            AppLog.error("Cannot change category ranks", exception);
+            Toast.makeText(requireContext(), R.string.skills_error, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void changeRanks(Skill skill, int ranks) {
@@ -256,6 +321,9 @@ public class SkillsFragment extends Fragment {
     }
 
     private List<Skill> currentSkills() {
+        if (selectedCategoryId == null && !categoryIds.isEmpty()) {
+            selectedCategoryId = categoryIds.get(0);
+        }
         final List<Skill> skills = skillsByCategory.get(selectedCategoryId);
         return skills == null ? new ArrayList<>() : skills;
     }
@@ -263,7 +331,7 @@ public class SkillsFragment extends Fragment {
     private void showFavouritesDialog() {
         final List<Skill> skills = currentSkills();
         if (skills.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.skills_no_skills, Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.skills_select_category, Toast.LENGTH_SHORT).show();
             return;
         }
         final CharacterPlayer character = CharacterManager.getInstance().getSelectedCharacter();
@@ -315,7 +383,7 @@ public class SkillsFragment extends Fragment {
     private void chooseSkill(int title, SkillAction action) {
         final List<Skill> skills = currentSkills();
         if (skills.isEmpty()) {
-            Toast.makeText(requireContext(), R.string.skills_no_skills, Toast.LENGTH_SHORT).show();
+            Toast.makeText(requireContext(), R.string.skills_select_category, Toast.LENGTH_SHORT).show();
             return;
         }
         final CharSequence[] labels = new CharSequence[skills.size()];
@@ -369,6 +437,13 @@ public class SkillsFragment extends Fragment {
     }
 
     private void showBulkRanksDialog() {
+        if (selectedCategoryId == null && !categoryIds.isEmpty()) {
+            selectedCategoryId = categoryIds.get(0);
+        }
+        if (selectedCategoryId == null) {
+            Toast.makeText(requireContext(), R.string.skills_select_category, Toast.LENGTH_SHORT).show();
+            return;
+        }
         final EditText input = new EditText(requireContext());
         input.setHint(R.string.skills_ranks_hint);
         input.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
