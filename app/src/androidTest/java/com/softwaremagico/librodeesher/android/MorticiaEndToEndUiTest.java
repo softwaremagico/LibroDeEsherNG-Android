@@ -152,8 +152,9 @@ public class MorticiaEndToEndUiTest {
 
     private void verifyCategoriesTab() {
         openTab("Categorías");
-        onView(withId(R.id.categories_remaining)).check(matches(withSubstring("Puntos de desarrollo restantes")));
-        assertRenderedRowsOrEmpty(R.id.categories_container, R.id.categories_empty);
+        // Accordion view reuses the skills screen (categories + expandable skills).
+        onView(withId(R.id.skills_remaining)).check(matches(withSubstring("Puntos de desarrollo restantes")));
+        assertRenderedRowsOrEmpty(R.id.skills_container, R.id.skills_empty);
     }
 
     private void verifyWeaponTiersTab() {

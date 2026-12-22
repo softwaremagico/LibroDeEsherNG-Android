@@ -177,9 +177,13 @@ public class UnsavedChangesUiTest {
         UiMenus.click(R.string.sheet_save);
         onView(withId(R.id.navigation_home)).perform(UiViews.clickDirectly());
         openTab("Categorías");
-        UiViews.safely(() -> onView(withId(R.id.categories_container))
-                .perform(UiViews.waitForEnabledChild(R.id.categories_container, R.id.item_skill_minus, 10_000),
-                        UiViews.clickFirstEnabled(R.id.categories_container, R.id.item_skill_minus)));
+        // Accordion view reuses the skills screen.
+        UiViews.safely(() -> onView(withId(R.id.skills_container))
+                .perform(UiViews.waitForChildCount(1, 10_000),
+                        UiViews.clickFirst(R.id.skills_container, R.id.item_category_name)));
+        UiViews.safely(() -> onView(withId(R.id.skills_container))
+                .perform(UiViews.waitForEnabledChild(R.id.skills_container, R.id.item_category_minus, 10_000),
+                        UiViews.clickFirstEnabled(R.id.skills_container, R.id.item_category_minus)));
         UiDialogs.dismissAnyDialogIfPresent();
         ensureDirty();
     }

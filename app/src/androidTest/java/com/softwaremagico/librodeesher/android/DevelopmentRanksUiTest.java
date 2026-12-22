@@ -68,13 +68,16 @@ public class DevelopmentRanksUiTest {
                 .perform(UiViews.clickFirstEnabled(R.id.spells_container, R.id.item_skill_minus)));
 
         openTab("Categorías");
-        onView(withId(R.id.categories_container)).perform(UiViews.waitForChildCount(1, 60_000));
-        assertRankIcons(R.id.categories_container);
-        UiViews.safely(() -> onView(withId(R.id.categories_container))
-                .perform(UiViews.clickFirstEnabled(R.id.categories_container, R.id.item_skill_plus)));
-        UiViews.safely(() -> onView(withId(R.id.categories_container))
-                .perform(UiViews.clickFirstEnabled(R.id.categories_container, R.id.item_skill_minus)));
-        onView(withId(R.id.categories_container)).check(matches(isDisplayed()));
+        // Accordion view: categories are listed; expand one and adjust category/skill ranks.
+        onView(withId(R.id.skills_container)).perform(UiViews.waitForChildCount(1, 60_000));
+        UiViews.safely(() -> onView(withId(R.id.skills_container))
+                .perform(UiViews.clickFirst(R.id.skills_container, R.id.item_category_name)));
+        assertRankIcons(R.id.skills_container);
+        UiViews.safely(() -> onView(withId(R.id.skills_container))
+                .perform(UiViews.clickFirstEnabled(R.id.skills_container, R.id.item_category_plus)));
+        UiViews.safely(() -> onView(withId(R.id.skills_container))
+                .perform(UiViews.clickFirstEnabled(R.id.skills_container, R.id.item_category_minus)));
+        onView(withId(R.id.skills_container)).check(matches(isDisplayed()));
     }
 
     @Test
