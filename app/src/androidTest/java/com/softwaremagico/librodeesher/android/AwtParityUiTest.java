@@ -105,6 +105,45 @@ public class AwtParityUiTest {
     }
 
     @Test
+    public void categoriesExpandExclusivelyAndCollapse() {
+        createCompleteCharacter();
+        openTab("Categorías");
+        onView(withId(R.id.accordion_container))
+                .perform(UiViews.waitForChildCount(2, 60_000))
+                .perform(new androidx.test.espresso.ViewAction() {
+                    @Override
+                    public org.hamcrest.Matcher<android.view.View> getConstraints() {
+                        return androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom(android.view.ViewGroup.class);
+                    }
+
+                    @Override
+                    public String getDescription() {
+                        return "verify exclusive category expansion";
+                    }
+
+                    @Override
+                    public void perform(androidx.test.espresso.UiController controller, android.view.View view) {
+                        final android.view.ViewGroup list = (android.view.ViewGroup) view;
+                        final int initialCount = list.getChildCount();
+                        org.junit.Assert.assertNotNull(list.getChildAt(0).findViewById(R.id.item_category_name));
+                        org.junit.Assert.assertNotNull(list.getChildAt(1).findViewById(R.id.item_category_name));
+
+                        list.getChildAt(0).findViewById(R.id.item_category_name).performClick();
+                        org.junit.Assert.assertEquals(initialCount + 1, list.getChildCount());
+                        org.junit.Assert.assertNotNull(list.getChildAt(1).findViewById(R.id.item_skill_name));
+
+                        list.getChildAt(2).findViewById(R.id.item_category_name).performClick();
+                        org.junit.Assert.assertEquals(initialCount + 1, list.getChildCount());
+                        org.junit.Assert.assertNotNull(list.getChildAt(1).findViewById(R.id.item_category_name));
+                        org.junit.Assert.assertNotNull(list.getChildAt(2).findViewById(R.id.item_skill_name));
+
+                        list.getChildAt(1).findViewById(R.id.item_category_name).performClick();
+                        org.junit.Assert.assertEquals(initialCount, list.getChildCount());
+                    }
+                });
+    }
+
+    @Test
     public void cultureDetailsRandomizeAppliesFromUi() {
         createCompleteCharacter();
 
