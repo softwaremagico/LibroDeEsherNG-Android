@@ -72,7 +72,10 @@ public class DevelopmentRanksUiTest {
         onView(withId(R.id.accordion_container)).perform(UiViews.waitForChildCount(1, 60_000));
         UiViews.safely(() -> onView(withId(R.id.accordion_container))
                 .perform(UiViews.clickFirst(R.id.accordion_container, R.id.item_category_name)));
-        assertRankIcons(R.id.accordion_container);
+        UiViews.assertFirstChild(R.id.accordion_container, R.id.item_category_plus,
+                allOf(isAssignableFrom(ImageButton.class), withContentDescription(R.string.add)));
+        UiViews.assertFirstChild(R.id.accordion_container, R.id.item_category_minus,
+                allOf(isAssignableFrom(ImageButton.class), withContentDescription(R.string.remove)));
         UiViews.safely(() -> onView(withId(R.id.accordion_container))
                 .perform(UiViews.clickFirstEnabled(R.id.accordion_container, R.id.item_category_plus)));
         UiViews.safely(() -> onView(withId(R.id.accordion_container))

@@ -232,18 +232,18 @@ public class HistoryFragment extends Fragment {
             remove.setText(R.string.history_remove_language_rank);
             remove.setEnabled(current > 0);
             remove.setOnClickListener(v -> {
-                setLanguageSkillRank(character, skillId, Math.max(0, current - 20));
+                setLanguageSkillRank(character, skillId, Math.max(0, current - 1));
                 render();
             });
             final Button add = new Button(requireContext());
             add.setText(R.string.history_add_language_rank);
-            add.setEnabled(current < maximum && hasBackgroundPoint(character));
+            add.setEnabled(current < maximum && canAddLanguageRank(character));
             add.setOnClickListener(v -> {
-                if (!hasBackgroundPoint(character)) {
+                if (!canAddLanguageRank(character)) {
                     Toast.makeText(requireContext(), R.string.history_no_options, Toast.LENGTH_SHORT).show();
                     return;
                 }
-                setLanguageSkillRank(character, skillId, current + 20);
+                setLanguageSkillRank(character, skillId, current + 1);
                 render();
             });
             final LinearLayout rowLayout = (LinearLayout) row;
@@ -260,6 +260,11 @@ public class HistoryFragment extends Fragment {
             AppLog.error("Cannot check background points", exception);
             return false;
         }
+    }
+
+    private boolean canAddLanguageRank(CharacterPlayer character) {
+        return hasBackgroundPoint(character)
+                || character.getBackground().getLanguagesTotalRanksAdded() % 20 != 0;
     }
 
     private List<String> languageSkillIds(CharacterPlayer character, Background background) {
@@ -518,7 +523,7 @@ public class HistoryFragment extends Fragment {
             if (!languageSkills.isEmpty() && character.getRemainingBackgroundPoints() > 0) {
                 final String skillId = languageSkills.get((int) (Math.random() * languageSkills.size()));
                 setLanguageSkillRank(character, skillId,
-                        character.getBackgroundLanguageSkillRank(skillId) + 20);
+                        character.getBackgroundLanguageSkillRank(skillId) + 1);
             }
             if (character.getRemainingBackgroundPoints() > 0) {
                 final CharacteristicAbbreviation[] values = CharacteristicAbbreviation.values();
