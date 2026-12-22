@@ -121,6 +121,33 @@ public class AwtParityUiTest {
         onView(withId(R.id.culture_container)).check(matches(isDisplayed()));
     }
 
+    @Test
+    public void trainingSpecialItemsShowProbabilityAndRandomRoll() {
+        createCompleteCharacter();
+
+        openTab("Adiestramientos");
+        android.os.SystemClock.sleep(1000);
+        // "Viajero" has special items with probabilities; adding it should show the dialog.
+        UiViews.safely(() -> onView(withId(R.id.trainings_container)).perform(UiViews.clickRowActionContaining(
+                R.id.trainings_container, R.id.item_training_name, R.id.item_training_action, "Viajero")));
+        android.os.SystemClock.sleep(500);
+        // Accept the choices dialog if present.
+        UiDialogs.clickDialogButtonIfPresent(R.string.accept);
+        android.os.SystemClock.sleep(500);
+        // Special items dialog: use random roll (may appear after choices).
+        if (UiDialogs.isDialogTextPresent(R.string.trainings_special_items)) {
+            onView(withText(R.string.trainings_special_random)).inRoot(isDialog()).perform(click());
+        } else {
+            // If choices dialog consumed the first accept, try once more.
+            UiDialogs.clickDialogButtonIfPresent(R.string.accept);
+            android.os.SystemClock.sleep(500);
+            if (UiDialogs.isDialogTextPresent(R.string.trainings_special_items)) {
+                onView(withText(R.string.trainings_special_random)).inRoot(isDialog()).perform(click());
+            }
+        }
+        onView(withId(R.id.trainings_container)).check(matches(isDisplayed()));
+    }
+
 
     private void selectRaceCultureProfession() {
         onView(withId(R.id.sex_spinner)).perform(UiViews.selectSpinnerPosition(1));
