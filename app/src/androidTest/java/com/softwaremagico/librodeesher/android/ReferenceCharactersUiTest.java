@@ -156,7 +156,7 @@ public class ReferenceCharactersUiTest {
             case "Resistencias":
                 return R.id.resistances_container;
             case "Categorías":
-                return R.id.skills_container;
+                return R.id.accordion_container;
             case "Coste de armas":
                 return R.id.weapon_tiers_container;
             case "Adiestramientos":

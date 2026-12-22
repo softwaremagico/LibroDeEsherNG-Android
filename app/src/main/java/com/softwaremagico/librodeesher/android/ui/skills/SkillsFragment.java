@@ -64,10 +64,10 @@ public class SkillsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        remainingText = view.findViewById(R.id.skills_remaining);
-        categorySpinner = view.findViewById(R.id.skills_category_spinner);
-        emptyText = view.findViewById(R.id.skills_empty);
-        container = view.findViewById(R.id.skills_container);
+        remainingText = view.findViewById(R.id.accordion_remaining);
+        categorySpinner = view.findViewById(R.id.accordion_category_spinner);
+        emptyText = view.findViewById(R.id.accordion_empty);
+        container = view.findViewById(R.id.accordion_container);
         view.findViewById(R.id.skills_favourites).setOnClickListener(v -> showFavouritesDialog());
         view.findViewById(R.id.skills_recommended).setOnClickListener(v -> toggleRecommended());
         view.findViewById(R.id.skills_generalize).setOnClickListener(v ->

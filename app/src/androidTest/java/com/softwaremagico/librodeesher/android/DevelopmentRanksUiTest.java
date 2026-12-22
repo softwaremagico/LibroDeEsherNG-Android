@@ -69,15 +69,15 @@ public class DevelopmentRanksUiTest {
 
         openTab("Categorías");
         // Accordion view: categories are listed; expand one and adjust category/skill ranks.
-        onView(withId(R.id.skills_container)).perform(UiViews.waitForChildCount(1, 60_000));
-        UiViews.safely(() -> onView(withId(R.id.skills_container))
-                .perform(UiViews.clickFirst(R.id.skills_container, R.id.item_category_name)));
-        assertRankIcons(R.id.skills_container);
-        UiViews.safely(() -> onView(withId(R.id.skills_container))
-                .perform(UiViews.clickFirstEnabled(R.id.skills_container, R.id.item_category_plus)));
-        UiViews.safely(() -> onView(withId(R.id.skills_container))
-                .perform(UiViews.clickFirstEnabled(R.id.skills_container, R.id.item_category_minus)));
-        onView(withId(R.id.skills_container)).check(matches(isDisplayed()));
+        onView(withId(R.id.accordion_container)).perform(UiViews.waitForChildCount(1, 60_000));
+        UiViews.safely(() -> onView(withId(R.id.accordion_container))
+                .perform(UiViews.clickFirst(R.id.accordion_container, R.id.item_category_name)));
+        assertRankIcons(R.id.accordion_container);
+        UiViews.safely(() -> onView(withId(R.id.accordion_container))
+                .perform(UiViews.clickFirstEnabled(R.id.accordion_container, R.id.item_category_plus)));
+        UiViews.safely(() -> onView(withId(R.id.accordion_container))
+                .perform(UiViews.clickFirstEnabled(R.id.accordion_container, R.id.item_category_minus)));
+        onView(withId(R.id.accordion_container)).check(matches(isDisplayed()));
     }
 
     @Test

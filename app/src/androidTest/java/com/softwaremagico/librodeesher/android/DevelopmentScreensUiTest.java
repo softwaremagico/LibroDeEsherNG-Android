@@ -145,10 +145,10 @@ public class DevelopmentScreensUiTest {
         onView(withId(R.id.resistances_container)).check(matches(isDisplayed()));
         // "Categorías" now reuses the accordion Skills screen (category headers + expandable skills).
         development(R.string.navigation_categories);
-        safe(() -> onView(withId(R.id.skills_container))
-                .perform(UiViews.clickFirst(R.id.skills_container, R.id.item_category_name)));
-        safe(() -> onView(withId(R.id.skills_container))
-                .perform(UiViews.clickFirstEnabled(R.id.skills_container, R.id.item_skill_plus)));
+        safe(() -> onView(withId(R.id.accordion_container))
+                .perform(UiViews.clickFirst(R.id.accordion_container, R.id.item_category_name)));
+        safe(() -> onView(withId(R.id.accordion_container))
+                .perform(UiViews.clickFirstEnabled(R.id.accordion_container, R.id.item_skill_plus)));
         development(R.string.navigation_weapon_tiers);
         safe(() -> {
             onView(withId(R.id.weapon_tiers_container))
