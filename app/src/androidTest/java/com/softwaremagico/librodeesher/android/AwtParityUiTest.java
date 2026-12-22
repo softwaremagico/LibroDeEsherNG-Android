@@ -115,6 +115,10 @@ public class AwtParityUiTest {
         openTab("Personaje");
         openTab("Cultura detallada");
         onView(withId(R.id.culture_container)).check(matches(isDisplayed()));
+        // Interact with the first available spinner (category/language choice) to exercise listeners.
+        UiViews.safely(() -> onView(withId(R.id.culture_container))
+                .perform(UiViews.clickFirst(R.id.culture_container, android.R.id.text1)));
+        onView(withId(R.id.culture_container)).check(matches(isDisplayed()));
     }
 
 

@@ -79,9 +79,18 @@ public class DevelopmentScreensUiTest {
         safe(() -> onView(withId(R.id.skills_container))
                 .perform(UiViews.clickFirst(R.id.skills_container, R.id.item_category_name)));
         safe(() -> onView(withId(R.id.skills_container))
+                .perform(UiViews.clickFirstEnabled(R.id.skills_container, R.id.item_category_plus)));
+        safe(() -> onView(withId(R.id.skills_container))
+                .perform(UiViews.clickFirst(R.id.skills_container, R.id.item_category_minus)));
+        safe(() -> onView(withId(R.id.skills_container))
                 .perform(UiViews.clickFirstEnabled(R.id.skills_container, R.id.item_skill_plus)));
         safe(() -> onView(withId(R.id.skills_container))
                 .perform(UiViews.clickFirst(R.id.skills_container, R.id.item_skill_minus)));
+        // Collapse and expand again to cover the accordion toggle path.
+        safe(() -> onView(withId(R.id.skills_container))
+                .perform(UiViews.clickFirst(R.id.skills_container, R.id.item_category_name)));
+        safe(() -> onView(withId(R.id.skills_container))
+                .perform(UiViews.clickFirst(R.id.skills_container, R.id.item_category_name)));
     }
 
     @Test
@@ -102,6 +111,8 @@ public class DevelopmentScreensUiTest {
         });
         safe(() -> onView(withId(R.id.history_container)).perform(
                 UiViews.clickEnabledButtonWithText(label(R.string.history_add_language_rank))));
+        safe(() -> onView(withId(R.id.history_container)).perform(
+                UiViews.clickEnabledButtonWithText(label(R.string.history_remove_language_rank))));
         safe(() -> onView(withText(label(R.string.history_up_characteristic, "CO")))
                 .perform(scrollTo(), click()));
         safe(() -> {
