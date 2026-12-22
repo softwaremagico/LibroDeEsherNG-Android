@@ -128,16 +128,34 @@ public class AwtParityUiTest {
                         org.junit.Assert.assertNotNull(list.getChildAt(0).findViewById(R.id.item_category_name));
                         org.junit.Assert.assertNotNull(list.getChildAt(1).findViewById(R.id.item_category_name));
 
-                        list.getChildAt(0).findViewById(R.id.item_category_name).performClick();
-                        org.junit.Assert.assertEquals(initialCount + 1, list.getChildCount());
-                        org.junit.Assert.assertNotNull(list.getChildAt(1).findViewById(R.id.item_skill_name));
-
-                        list.getChildAt(2).findViewById(R.id.item_category_name).performClick();
-                        org.junit.Assert.assertEquals(initialCount + 1, list.getChildCount());
-                        org.junit.Assert.assertNotNull(list.getChildAt(1).findViewById(R.id.item_category_name));
-                        org.junit.Assert.assertNotNull(list.getChildAt(2).findViewById(R.id.item_skill_name));
-
-                        list.getChildAt(1).findViewById(R.id.item_category_name).performClick();
+                        int first = -1;
+                        for (int i = 0; i < initialCount; i++) {
+                            list.getChildAt(i).findViewById(R.id.item_category_name).performClick();
+                            org.junit.Assert.assertEquals(initialCount + 1, list.getChildCount());
+                            if (list.getChildAt(i + 1).findViewById(R.id.item_skill_name) != null) {
+                                first = i;
+                                break;
+                            }
+                            list.getChildAt(i).findViewById(R.id.item_category_name).performClick();
+                        }
+                        org.junit.Assert.assertTrue("No category contains skills", first >= 0);
+                        int second = -1;
+                        for (int i = first + 1; i < initialCount; i++) {
+                            // The currently expanded section occupies one extra child.
+                            list.getChildAt(i + 1).findViewById(R.id.item_category_name).performClick();
+                            org.junit.Assert.assertEquals(initialCount + 1, list.getChildCount());
+                            org.junit.Assert.assertNotNull(list.getChildAt(first + 1)
+                                    .findViewById(R.id.item_category_name));
+                            if (list.getChildAt(i + 1).findViewById(R.id.item_skill_name) != null) {
+                                second = i;
+                                break;
+                            }
+                            // Collapse this empty category and reopen the first for the next iteration.
+                            list.getChildAt(i).findViewById(R.id.item_category_name).performClick();
+                            list.getChildAt(first).findViewById(R.id.item_category_name).performClick();
+                        }
+                        org.junit.Assert.assertTrue("A second category with skills is required", second >= 0);
+                        list.getChildAt(second).findViewById(R.id.item_category_name).performClick();
                         org.junit.Assert.assertEquals(initialCount, list.getChildCount());
                     }
                 });

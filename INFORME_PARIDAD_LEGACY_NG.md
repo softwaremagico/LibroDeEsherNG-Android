@@ -77,8 +77,8 @@ Verificación tras esta pasada: NG `mvn test` → `BUILD SUCCESS`. Android `conn
 ni errores. El informe JaCoCo correspondiente registró **4107/5478 líneas (74,97 %)**: el
 objetivo del 80 % vuelve a estar pendiente tras las modificaciones posteriores. La prueba UI
 adicional de expansión exclusiva de categorías pasó de forma focalizada; todavía no está incluida
-en esa batería completa ni en esa medición. El presente informe está en la raíz del workspace,
-fuera de ambos repositorios Git, por lo que no se incluye en sus commits.
+en esa batería completa ni en esa medición. Esta copia del informe se mantiene en el repositorio
+Android; existe también una copia en la raíz del workspace.
 
 ## 2. Ventanas legacy ⇄ Android: lo que falta
 

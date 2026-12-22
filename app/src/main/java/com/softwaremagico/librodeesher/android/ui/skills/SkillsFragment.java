@@ -193,7 +193,11 @@ public class SkillsFragment extends Fragment {
             return;
         }
         final List<Skill> skills = skillsByCategory.get(categoryId);
-        if (skills == null) {
+        if (skills == null || skills.isEmpty()) {
+            final TextView empty = new TextView(requireContext());
+            empty.setText(R.string.skills_no_skills);
+            empty.setPadding(dp(28), dp(4), dp(16), dp(8));
+            container.addView(empty);
             return;
         }
         final LinearLayout skillsContainer = new LinearLayout(requireContext());
@@ -259,6 +263,13 @@ public class SkillsFragment extends Fragment {
     private void group(List<Skill> editable) {
         categoryIds.clear();
         skillsByCategory.clear();
+        try {
+            for (final Category category : RulesCatalog.getInstance().getCategories()) {
+                skillsByCategory.put(category.getId(), new ArrayList<>());
+            }
+        } catch (InvalidXmlElementException exception) {
+            AppLog.error("Cannot load categories", exception);
+        }
         for (final Skill skill : editable) {
             skillsByCategory.computeIfAbsent(skill.getCategoryId(), key -> new ArrayList<>()).add(skill);
         }
