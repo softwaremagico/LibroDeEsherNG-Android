@@ -111,6 +111,10 @@ public class AwtParityUiTest {
         openTab("Cultura detallada");
         onView(withId(R.id.culture_random)).perform(scrollTo(), click());
         onView(withId(R.id.culture_container)).check(matches(isDisplayed()));
+        // Re-render by reopening the tab to exercise the render path again.
+        openTab("Personaje");
+        openTab("Cultura detallada");
+        onView(withId(R.id.culture_container)).check(matches(isDisplayed()));
     }
 
 
