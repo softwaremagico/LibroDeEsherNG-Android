@@ -80,6 +80,13 @@ adicional de expansión exclusiva de categorías pasó de forma focalizada; toda
 en esa batería completa ni en esa medición. Esta copia del informe se mantiene en el repositorio
 Android; existe también una copia en la raíz del workspace.
 
+**Idiomas, pendiente de corrección:** NG almacena en el mismo mapa los rangos de idioma
+importados de decisiones culturales y los añadidos mediante historial. Estos últimos pueden
+contabilizarse dos veces. Una corrección que los sumaba una sola vez sin distinguir su origen
+provocó tres fallos en los totales de personajes de referencia y fue revertida en NG (`830d42a`).
+Es necesario separar y migrar ambos orígenes, preservando la compatibilidad con partidas
+guardadas y verificando los personajes y PDF de referencia; no se ha dado por resuelto.
+
 ## 2. Ventanas legacy ⇄ Android: lo que falta
 
 Se compararon las 186 clases GUI de `LibroDeEsher/librodeesher-gui` con los fragments, layouts y
