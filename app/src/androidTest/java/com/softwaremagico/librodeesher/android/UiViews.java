@@ -712,7 +712,9 @@ public final class UiViews {
                 for (final View candidate : buttons) {
                     final Button button = (Button) candidate;
                     if (button.isEnabled() && button.getVisibility() == View.VISIBLE
-                            && text.contentEquals(button.getText()) && button.performClick()) {
+                            && (text.contentEquals(button.getText())
+                            || text.contentEquals(button.getContentDescription() == null
+                            ? "" : button.getContentDescription())) && button.performClick()) {
                         return;
                     }
                 }

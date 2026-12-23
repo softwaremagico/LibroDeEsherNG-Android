@@ -162,6 +162,68 @@ public class AwtParityUiTest {
     }
 
     @Test
+    public void historyLanguageRanksChangeOneAtATimeAndSurviveNavigation() {
+        createCompleteCharacter();
+        openTab("Historial");
+        onView(androidx.test.espresso.matcher.ViewMatchers.isRoot()).perform(new androidx.test.espresso.ViewAction() {
+            @Override
+            public org.hamcrest.Matcher<android.view.View> getConstraints() {
+                return androidx.test.espresso.matcher.ViewMatchers.isRoot();
+            }
+
+            @Override
+            public String getDescription() {
+                return "wait for the speaking language row";
+            }
+
+            @Override
+            public void perform(androidx.test.espresso.UiController controller, android.view.View root) {
+                final long deadline = android.os.SystemClock.uptimeMillis() + 60_000;
+                do {
+                    for (android.view.View view : androidx.test.espresso.util.TreeIterables.breadthFirstViewTraversal(root)) {
+                        if (withText("Hablar Laan").matches(view)) {
+                            return;
+                        }
+                    }
+                    controller.loopMainThreadForAtLeast(100);
+                } while (android.os.SystemClock.uptimeMillis() < deadline);
+                throw new AssertionError("Speaking language row did not appear");
+            }
+        });
+        final org.hamcrest.Matcher<android.view.View> speakingRow =
+                androidx.test.espresso.matcher.ViewMatchers.hasDescendant(withText("Hablar Laan"));
+        final org.hamcrest.Matcher<android.view.View> writingRow =
+                androidx.test.espresso.matcher.ViewMatchers.hasDescendant(withText("Escribir Laan"));
+        onView(allOf(withId(R.id.item_stat_value),
+                androidx.test.espresso.matcher.ViewMatchers.withParent(speakingRow)))
+                .check(matches(withSubstring("rangos: 0/")));
+        onView(allOf(withId(R.id.item_stat_name), withText("Hablar Laan"))).perform(scrollTo());
+        onView(allOf(androidx.test.espresso.matcher.ViewMatchers.withContentDescription(
+                        R.string.history_add_language_rank),
+                androidx.test.espresso.matcher.ViewMatchers.withParent(speakingRow)))
+                .perform(click());
+        onView(allOf(withId(R.id.item_stat_value),
+                androidx.test.espresso.matcher.ViewMatchers.withParent(speakingRow)))
+                .check(matches(withSubstring("rangos: 1/")));
+        onView(allOf(withId(R.id.item_stat_value),
+                androidx.test.espresso.matcher.ViewMatchers.withParent(writingRow)))
+                .check(matches(withSubstring("rangos: 0/")));
+        openTab("Personaje");
+        openTab("Historial");
+        onView(allOf(withId(R.id.item_stat_value),
+                androidx.test.espresso.matcher.ViewMatchers.withParent(speakingRow)))
+                .check(matches(withSubstring("rangos: 1/")));
+        onView(allOf(withId(R.id.item_stat_name), withText("Hablar Laan"))).perform(scrollTo());
+        onView(allOf(androidx.test.espresso.matcher.ViewMatchers.withContentDescription(
+                        R.string.history_remove_language_rank),
+                androidx.test.espresso.matcher.ViewMatchers.withParent(speakingRow)))
+                .perform(click());
+        onView(allOf(withId(R.id.item_stat_value),
+                androidx.test.espresso.matcher.ViewMatchers.withParent(speakingRow)))
+                .check(matches(withSubstring("rangos: 0/")));
+    }
+
+    @Test
     public void cultureDetailsRandomizeAppliesFromUi() {
         createCompleteCharacter();
 

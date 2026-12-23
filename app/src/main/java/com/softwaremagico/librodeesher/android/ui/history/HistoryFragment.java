@@ -226,17 +226,22 @@ public class HistoryFragment extends Fragment {
             final View row = LayoutInflater.from(requireContext()).inflate(R.layout.item_stat, container, false);
             ((TextView) row.findViewById(R.id.item_stat_name)).setText(ElementAdapter.displayName(skill));
             ((TextView) row.findViewById(R.id.item_stat_value))
-                    .setText(getString(R.string.history_language_rank, ElementAdapter.displayName(skill),
-                            current, maximum));
+                    .setText(getString(R.string.history_language_count, current, maximum));
             final Button remove = new Button(requireContext());
-            remove.setText(R.string.history_remove_language_rank);
+            remove.setText("−");
+            remove.setContentDescription(getString(R.string.history_remove_language_rank));
+            remove.setMinWidth(0);
+            remove.setMinimumWidth(0);
             remove.setEnabled(current > 0);
             remove.setOnClickListener(v -> {
                 setLanguageSkillRank(character, skillId, Math.max(0, current - 1));
                 render();
             });
             final Button add = new Button(requireContext());
-            add.setText(R.string.history_add_language_rank);
+            add.setText("+");
+            add.setContentDescription(getString(R.string.history_add_language_rank));
+            add.setMinWidth(0);
+            add.setMinimumWidth(0);
             add.setEnabled(current < maximum && canAddLanguageRank(character));
             add.setOnClickListener(v -> {
                 if (!canAddLanguageRank(character)) {

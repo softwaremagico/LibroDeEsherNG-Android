@@ -228,6 +228,7 @@
     <string name="history_optional_language_slot">Hueco %1$d (habla %2$d / escritura %3$d)</string>
     <string name="history_optional_language_none">Sin asignar</string>
     <string name="history_language_rank">%1$s — rangos: %2$d/%3$d</string>
+    <string name="history_language_count">rangos: %1$d/%2$d</string>
     <string name="history_add_language_rank">Añadir rango de idioma</string>
     <string name="history_remove_language_rank">Quitar rango de idioma</string>
     <string name="history_up_characteristic">Mejorar %1$s</string>
