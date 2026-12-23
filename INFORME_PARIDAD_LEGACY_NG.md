@@ -80,12 +80,14 @@ adicional de expansión exclusiva de categorías pasó de forma focalizada; toda
 en esa batería completa ni en esa medición. Esta copia del informe se mantiene en el repositorio
 Android; existe también una copia en la raíz del workspace.
 
-**Idiomas, pendiente de corrección:** NG almacena en el mismo mapa los rangos de idioma
-importados de decisiones culturales y los añadidos mediante historial. Estos últimos pueden
-contabilizarse dos veces. Una corrección que los sumaba una sola vez sin distinguir su origen
-provocó tres fallos en los totales de personajes de referencia y fue revertida en NG (`830d42a`).
-Es necesario separar y migrar ambos orígenes, preservando la compatibilidad con partidas
-guardadas y verificando los personajes y PDF de referencia; no se ha dado por resuelto.
+**Idiomas:** NG separa los rangos culturales importados de los añadidos mediante historial
+para los personajes nuevos y las nuevas importaciones, sumando estos últimos una sola vez.
+Las partidas NG antiguas no contienen información suficiente para separar con seguridad ambos
+orígenes: conservan el cálculo anterior al cargarse y al guardarse de nuevo. Esta compatibilidad
+mantiene también el posible doble cómputo en esos archivos; su migración sigue pendiente.
+El importador tampoco recuperaba el mapa de idiomas de historial de los ficheros legacy; en
+Gorju ese mapa contiene 20 rangos, por lo que su incorporación requiere contrastar los valores
+individuales con el PDF de referencia en lugar de modificar a ciegas los totales agregados.
 
 ## 2. Ventanas legacy ⇄ Android: lo que falta
 
