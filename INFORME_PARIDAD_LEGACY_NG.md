@@ -95,8 +95,9 @@ tiene 4 rangos anteriores en el PDF y 5 en NG al incluir el rango comprado en el
 el PDF legacy representa este último por separado.
 «Escribir Habla Común» también coincide tras corregir la resolución de dos IDs de catálogo
 con el mismo nombre español, que antes separaba los rangos comprados de los iniciales.
-Queda pendiente revisar las colisiones equivalentes de «Hablar Habla Común», habla de los
-bosques y élfico alto: Core y RacesAndCultures tienen IDs distintos para el mismo nombre
+«Hablar Habla Común» se ha corregido también: el PDF de Skaag confirma un rango anterior
+y el fichero conserva otro del nivel actual. Queda pendiente revisar las colisiones equivalentes
+de habla de los bosques y élfico alto: Core y RacesAndCultures tienen IDs distintos para el mismo nombre
 español. La resolución de cada una debe contrastarse con los rangos y PDF de referencia antes
 de modificarla.
 
