@@ -85,9 +85,9 @@ para los personajes nuevos y las nuevas importaciones, sumando estos últimos un
 Las partidas NG antiguas no contienen información suficiente para separar con seguridad ambos
 orígenes: conservan el cálculo anterior al cargarse y al guardarse de nuevo. Esta compatibilidad
 mantiene también el posible doble cómputo en esos archivos; su migración sigue pendiente.
-El importador tampoco recuperaba el mapa de idiomas de historial de los ficheros legacy; en
-Gorju ese mapa contiene 20 rangos, por lo que su incorporación requiere contrastar los valores
-individuales con el PDF de referencia en lugar de modificar a ciegas los totales agregados.
+El importador recupera ahora el mapa de idiomas de historial de los ficheros legacy. En Gorju,
+cinco valores individuales se han contrastado con el PDF de referencia; sigue pendiente
+investigar «Hablar Habla Negra», que devuelve 5 rangos en NG frente a 4 en el PDF.
 
 ## 2. Ventanas legacy ⇄ Android: lo que falta
 
