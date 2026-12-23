@@ -86,8 +86,9 @@ Las partidas NG antiguas no contienen información suficiente para separar con s
 orígenes: conservan el cálculo anterior al cargarse y al guardarse de nuevo. Esta compatibilidad
 mantiene también el posible doble cómputo en esos archivos; su migración sigue pendiente.
 El importador recupera ahora el mapa de idiomas de historial de los ficheros legacy. En Gorju,
-cinco valores individuales se han contrastado con el PDF de referencia; sigue pendiente
-investigar «Hablar Habla Negra», que devuelve 5 rangos en NG frente a 4 en el PDF.
+seis valores individuales se han contrastado con el PDF de referencia. «Hablar Habla Negra»
+tiene 4 rangos anteriores en el PDF y 5 en NG al incluir el rango comprado en el nivel actual;
+el PDF legacy representa este último por separado.
 
 ## 2. Ventanas legacy ⇄ Android: lo que falta
 
