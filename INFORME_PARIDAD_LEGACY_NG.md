@@ -89,6 +89,8 @@ El importador recupera ahora el mapa de idiomas de historial de los ficheros leg
 seis valores individuales se han contrastado con el PDF de referencia. «Hablar Habla Negra»
 tiene 4 rangos anteriores en el PDF y 5 en NG al incluir el rango comprado en el nivel actual;
 el PDF legacy representa este último por separado.
+«Escribir Habla Común» también coincide tras corregir la resolución de dos IDs de catálogo
+con el mismo nombre español, que antes separaba los rangos comprados de los iniciales.
 
 ## 2. Ventanas legacy ⇄ Android: lo que falta
 
