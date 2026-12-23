@@ -79,6 +79,10 @@ objetivo del 80 % vuelve a estar pendiente tras las modificaciones posteriores. 
 adicional de expansión exclusiva de categorías pasó de forma focalizada; todavía no está incluida
 en esa batería completa ni en esa medición. Esta copia del informe se mantiene en el repositorio
 Android; existe también una copia en la raíz del workspace.
+Dos intentos posteriores de ejecutar la batería completa se interrumpieron por la desconexión
+del emulador (el último terminó con un fallo gráfico del proceso del emulador); no produjeron
+una medición de cobertura completa válida. La prueba UI focalizada de edición de idiomas pasó
+tras compactar los controles y verificar incrementos, decrementos y navegación.
 
 **Idiomas:** NG separa los rangos culturales importados de los añadidos mediante historial
 para los personajes nuevos y las nuevas importaciones, sumando estos últimos una sola vez.
