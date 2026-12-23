@@ -100,12 +100,12 @@ aleatorio, QR fuera de alcance, 65 categorías NG frente a 58 legacy, paridad by
 | # | Prioridad | Ventana/acción legacy | Estado en Android | Falta y consecuencia |
 | --- | --- | --- | --- | --- |
 | 1 | Alta | `CharacteristicsWindow` — presupuesto total editable de puntos de creación (`characteristic/CharacteristicsWindow.java:84-97,151-176`). | **Implementado (parcial).** `CharacteristicsFragment` permite tocar el total para ajustarlo; NG expone `get/setCharacteristicsTemporalTotalPoints()` (default 660). | Falta validación/UI de "muleta" exactamente como AWT y pruebas UI específicas del ajuste de presupuesto. La lógica base ya permite presupuestos distintos de 660. |
-| 2 | Alta | `CultureWindow` → `ChooseCategoryPanel` / `CultureSkillLine` — elegir habilidades concretas y repartir rangos de adolescencia (`gui/culture/CultureSkillLine.java:105-124`). | **Implementado (parcial).** `CultureDetailsFragment` usa `getResolvedAdolescenceRanks()` y muestra selectores para opciones de categoría y para elecciones de habilidad/lista cuando el grant las ofrece; aplica con `applyCultureAdolescenceRanks(...)`. | No hay reparto manual de rangos libres de adolescencia (`ranksToDistribute` sobrantes) porque los datos actuales no exponen ese caso; si apareciera, haría falta UI de distribución análoga a adiestramientos. |
-| 3 | Alta | `CultureWindow` → `CompleteSpellPanel` / `SpellPanel` / `SpellLine` — repartir rangos de hechizos de cultura entre listas abiertas (`gui/culture/SpellLine.java:42-78`). | **Implementado (parcial).** El marcador `listOfSpells` de aficiones se gestiona en UI: selector de lista permitida (`isHobbySpellListAllowed`) y ± rangos (`setHobbySpellListRank/getHobbySpellListRank`). | No existe panel completo de "hechizos de cultura" separado para grants de adolescencia con reparto libre entre listas abiertas (los datos actuales no traen ese patrón). Falta ese panel si aparece un caso real. |
+| 2 | Alta | `CultureWindow` → `ChooseCategoryPanel` / `CultureSkillLine` — elegir habilidades concretas y repartir rangos de adolescencia (`gui/culture/CultureSkillLine.java:105-124`). | **Implementado.** `CultureDetailsFragment` muestra selecciones y filas de reparto de rangos libres para los grants de adolescencia. | Falta ampliar pruebas UI que comprueben los repartos y su persistencia, no solo la apertura de la pantalla. |
+| 3 | Alta | `CultureWindow` → `CompleteSpellPanel` / `SpellPanel` / `SpellLine` — repartir rangos de hechizos de cultura entre listas abiertas (`gui/culture/SpellLine.java:42-78`). | **Implementado.** Hay selección y reparto para listas de hechizos de adolescencia y para aficiones `listOfSpells`. | Falta comprobar mediante UI casos reales de cada tipo de grant y sus límites. |
 | 4 | Alta | `TrainingWindow` → `CompleteCategoryPanel` / `TrainingSkillLine` — distribuir rangos libres de una categoría (`gui/training/TrainingSkillLine.java:100-141`). | **Implementado.** `TrainingsFragment` permite repartir rangos libres y pasa los mapas a `applyTrainingCategories()`. | Cerrado (ver sección 1, punto 4). |
-| 5 | Media | `TrainingWindow.setTrainingObjects()` — obtener objetos especiales del adiestramiento (`gui/training/TrainingWindow.java:311-392,431-454`). | **Implementado (básico).** Al aplicar un adiestramiento, si hay `specialItems` se muestra un diálogo y se aplica el seleccionado con `applyTrainingSpecialItem()`. | No reproduce el flujo completo legacy de probabilidad/tiradas automáticas por UI; permite seleccionar/aplicar el objeto especial desde la UI. |
+| 5 | Media | `TrainingWindow.setTrainingObjects()` — obtener objetos especiales del adiestramiento (`gui/training/TrainingWindow.java:311-392,431-454`). | **Implementado.** El diálogo permite selección manual y tirada aleatoria, y muestra probabilidades. | Falta una prueba UI estricta que compruebe el resultado, sin omitir acciones fallidas. |
 | 6 | Alta | `InsertMagicItemWindow` → `EditMagicItemPanel` / `ItemAdministratorPanel` — crear, editar y borrar objetos mágicos con selectores de categoría/habilidad/otro (`gui/item/magic/EditMagicItemPanel.java:180-372`). | **Implementado (parcial).** `EquipmentFragment` permite editar objetos (tocar fila) y seleccionar bonos de `CATEGORY`/`SKILL` desde catálogo de reglas (IDs reales); `OTHERS` sigue en texto libre. | No es un editor completo tipo AWT (no hay flujo idéntico de slots/edición avanzada); pero evita bonos inertes por nombres manuales en categoría/habilidad. |
-| 7 | Alta | `BackgroundWindow` → `SelectBackgroundLanguagesWindow` / `BackgroundLanguageLine` — asignar idiomas opcionales de trasfondo y sus rangos (`gui/background/SelectBackgroundLanguagesWindow.java:102-126,168-201`; `BackgroundLanguageLine.java:64-145`). | **Implementado (parcial).** `HistoryFragment` muestra huecos opcionales de trasfondo de la raza y asigna idioma con `assignOptionalBackgroundLanguage()`. | No hay spinner de distribución habla/escritura por hueco con tope visual idéntico al legacy; la asignación del hueco y su efecto en el modelo sí quedan cubiertos. |
+| 7 | Alta | `BackgroundWindow` → `SelectBackgroundLanguagesWindow` / `BackgroundLanguageLine` — asignar idiomas opcionales de trasfondo y sus rangos (`gui/background/SelectBackgroundLanguagesWindow.java:102-126,168-201`; `BackgroundLanguageLine.java:64-145`). | **Implementado.** `HistoryFragment` muestra huecos opcionales y controles independientes de habla y escritura con límites. | Falta validar exhaustivamente mediante UI la edición y la persistencia; las partidas NG antiguas con rangos mezclados conservan el cálculo anterior. |
 
 ### Pantallas Android sin equivalente legacy (contexto, no huecos)
 
@@ -118,15 +118,11 @@ Estas son comodidades añadidas por la app; no representan funcionalidad legacy 
 
 ## 3. Recomendación de orden
 
-1. **#2 y #4** son los huecos con mayor impacto jugable: el usuario no puede expresar decisiones que
-   las reglas ya soportan y algunos adiestramientos quedan incompletos. La API NG está lista; solo falta
-   la UI de selección múltiple con reparto de rangos.
-2. **#6** evita que los bonos introducidos en Android sean inertes; conviene hacerlo antes de ampliar
-   cualquier otro editor de equipo.
-3. **#3 y #7** comparten patrón (spinners por opción + validación de tope) y pueden implementarse con
-   un componente común.
-4. **#1** requiere añadir un setter de presupuesto en NG y persistirlo, además del campo en la UI.
-5. **#5** es de menor prioridad: la lógica NG ya existe y el efecto es cosmético/objetos extra.
+1. Reforzar las pruebas UI de repartos de adolescencia, idiomas y objetos especiales, con
+   aserciones de resultados y persistencia.
+2. Revisar la migración de partidas NG anteriores con rangos culturales y de historial mezclados.
+3. Completar la validación del presupuesto y revisar la edición avanzada de objetos mágicos.
+4. Repetir la batería completa y medir cobertura sin omitir código para alcanzar el 80 %.
 
 ## 4. Fuera de alcance o aceptado
 
