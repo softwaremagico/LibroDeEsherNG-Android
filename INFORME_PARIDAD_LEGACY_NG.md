@@ -100,6 +100,9 @@ y el fichero conserva otro del nivel actual. También se han unificado los IDs d
 habla de los bosques y élfico alto al importar; las pruebas cubren la resolución de cada nombre
 con datos sintéticos. Falta contrastar rangos comprados de esos cuatro casos con personajes
 legacy reales que los contengan.
+La unificación anterior se aplica a importaciones nuevas. Los archivos NG ya guardados pueden
+conservar rangos en el ID alternativo, y ambos IDs siguen existiendo en el catálogo; todavía es
+necesario revisar su migración y el posible cómputo duplicado al enumerar habilidades.
 
 ## 2. Ventanas legacy ⇄ Android: lo que falta
 
